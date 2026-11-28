@@ -19,6 +19,30 @@ plan's gateway IDs are distinct from the historical roadmap goals cited below.
 | **OUTSTANDING** | Required behavior or evidence is not yet present. |
 | **CONDITIONAL** | Reassess only when the documented architecture trigger is met. |
 
+## 2026-11-28 review routing
+
+Reviewed main [94e101e833fe](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/commit/94e101e833feca3311cb648a25778504b4afd38a)
+and its [first-attempt CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46150447911).
+Use existing owners for technical follow-up. Code observations and reported
+defects need characterization under the applicable owner before a fix.
+
+| Finding | Owner and disposition |
+|---|---|
+| Substantive source introductions excluded from event reports, reserved framing, and missing historical legacy attestation | [MD-01 #15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15), slot 1. Independently verify the retained ledger and context discoverability. Preserve explicit framing rejection, source bytes and the blocked legacy attestation. |
+| Fuzzy defaults can supply unsupported parts, partial precision is lost, numeric order is ambiguous, year filtering is hard-coded, and date validation differs across stages | [TIME-01](DELIVERY_PHASES_AND_GATES.md#time-01-proposed-issue-contract), queued. Characterize and decide the temporal contract T0–T6 at separate admission. |
+| Whitespace, indentation or title equivalence can change merge grouping | CORE-01 via subordinate [CORE-02 #36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36), queued. Temporal-key compatibility belongs to TIME-01 T4. |
+| Installed driver layout, Chronicle library exception versus CLI status, alias handling and multi-artifact publication | [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34), slot 2 characterization. |
+| Bare Python launcher resolution and test provenance | [CI-01 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) records completed P1. Route further characterization through the existing CI-01 boundary with separate scope approval. |
+| DOCX default flatten prerequisites, input validation, capability flags and legacy library error propagation | DOCX-01 and INT-01, queued. The existing Windows no-flatten CLI smoke covers generated DOCX round-trip. SAFE-01 [#18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) owns atomic destination publication and staging cleanup. |
+| Scanner coverage, supply-chain evidence, missing LICENSE, rights and licensing metadata | [SEC-01 #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17), slot 3. Review declared licensing, rights evidence and release metadata. |
+| Reported merge footer overcount and same-source duplicate accounting | CORE-01 via [CORE-02 #36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36), queued. Reconcile the footer and same-source duplicate totals against canonical survivors and duplicate records. The footer finding remains outstanding. Integrated [PR #41](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/41) corrected physical lines, original-source attribution and distinct URL totals. |
+| Reported theme substring false positives | Queued NLP-01 / ONT-01. Characterize token and phrase boundaries with labeled examples under NLP-01 and review theme-to-ontology mapping under ONT-01. |
+| Windows readiness and owned-descendant evidence | Existing [#25](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/25) / [#34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) records. Slice A is integrated and Slice B remains proposed. Preserve the separate unresolved findings. |
+
+The [canonical delivery plan](DELIVERY_PHASES_AND_GATES.md) retains 24
+packages and three slots. G3-core and G4-core are mandatory for v0.2.
+Reassess G1 and B3 at every slot exit.
+
 ## 2026-11-27 review reconciliation
 
 Source inspection at [c0a6d1fac7dc](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/commit/c0a6d1fac7dcf9c51021e6a8c62ad462e255389a); [main CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/45948321058) is existing evidence, not new runtime validation. The findings below describe observed code and proposed probes, not independently reproduced end-to-end failures.
@@ -70,8 +94,8 @@ re-entry criteria and work-package dependencies.
 |---|---|---|---|---|
 | P0 | **HISTORICAL** | Review remote refs within the August 2026 audit inventory. | Roadmap Phase 4. | The dated map records 3 scanned remote branches and remediation on a stale branch. Evidence locator `_SECURITY/scan_reports/remote_refs_secret_audit.json`. |
 | P1 | **ACTIVE** | MD-01 · Markdown structure. | [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15), slot 1. | [Opt-in implementation #23](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/23) accepted and integrated. Legacy remains the default. G2 REVISE pending intended-input coverage, framing, locator and replay qualification, and separate temporal evidence work. |
-| P1 | **COMPLETE** | EXEC-01 · Bounded subprocess execution. | [#25](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/25), exit accepted. | [Implementation #27](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/27) is integrated. Slot 2 is vacant. Aggregate G5 remains pending. |
-| P1 | **QUEUED** | TIME-01 · Date provenance. | Applicable MD-01 spans. | Separate assigned dates from evidenced roles and retain source locators. |
+| P1 | **COMPLETE** | EXEC-01 · Bounded subprocess execution. | [#25](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/25), exit accepted. | [Implementation #27](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/27) is integrated. Slot 2 was released at EXEC-01 exit and now belongs to CLI-01. Aggregate G5 remains pending. |
+| P1 | **QUEUED** | TIME-01 · Date provenance. | [Proposed T0–T6 issue contract](DELIVERY_PHASES_AND_GATES.md#time-01-proposed-issue-contract). | Create the owner issue and request separate admission at the MD-01 exit handoff. Preserve assigned dates, temporal precision and source locators. |
 | P1 | **READY** | SAFE-01 · DOCX final publication. | [#18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18), READY; admission requires SEC-01 exit and a separate decision. | Test staging, save/reopen, TOC mutation and replace. Preserve destination bytes on pre-commit failures. |
 | P1 | **COMPLETE** | CI-01 · Source-test import isolation and installed origins. | [#30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30), bounded P1 exit. | Windows and Linux qualification accepted. Slot 2 released. |
 | P1 | **ADMITTED — characterization** | CLI-01 · Complete installed Chronicle flow and safe publication. | [#34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34), slot 2. | Reproduce clean installed flow, driver dependencies, aliases, output discovery and multi-artifact failure; propose bounded contract before implementation. |

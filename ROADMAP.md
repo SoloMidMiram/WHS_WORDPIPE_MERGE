@@ -2,7 +2,7 @@
 
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
-> **Last Updated:** 2026-11-27
+> **Last Updated:** 2026-11-28
 > Dated entries identify their reviewed branch and PR.
 
 ## Current delivery roadmap
@@ -34,6 +34,39 @@ covers MD-01 (#15) in slot 1 for qualification and SEC-01 (#17) in slot 3 for au
 See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (MD-01); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-11-28 — Proposed MD-01 exit and TIME-01 handoff
+
+Reviewed main `94e101e833feca3311cb648a25778504b4afd38a` and its
+[first-attempt main CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46150447911).
+[PR #39](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/39) preserves
+historical characterization. [PR #41](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/41)
+records the separately integrated accounting corrections. The bounded offline
+MD-01 assessment awaits independent evidence verification and explicit
+acceptance, including a testable path from a report or its source index to
+substantive excluded introductions. Historical legacy producer attestation
+for unrepresented bytes stays BLOCKED. Keep reserved-framing rejection and
+source preservation.
+
+The [proposed TIME-01 issue contract](docs/engineering/DELIVERY_PHASES_AND_GATES.md#time-01-proposed-issue-contract)
+defines T0–T6. TIME-01 remains queued. Create its owner issue and request
+separate admission at the MD-01 exit handoff. Slot owners remain MD-01,
+CLI-01 and SEC-01. CI-01 P1 is complete within scope. The real Windows DOCX
+CLI smoke is existing evidence for the no-flatten path. Reassess G1 and B3
+at each slot exit. G1/G2 remain REVISE, B3 deferred, G5 pending and v0.2
+NO-GO. G3-core and G4-core remain mandatory v0.2 requirements.
+
+Draft [PR #43](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/43),
+branch `codex/md01-time01-roadmap-reconciliation`, received independent
+**REVISE** at reviewed head `d8a9ab858aa64144bffee6c02b83adade20c1fa7`
+against base `94e101e833feca3311cb648a25778504b4afd38a`. The corrections
+add semantic review of excluded introductions, strengthen the TIME-01 T2,
+T4 and T6 acceptance contract, and complete finding ownership. The
+repository map was checked and its routes still apply. Recheck the
+[delivery plan](docs/engineering/DELIVERY_PHASES_AND_GATES.md),
+[finding ownership](docs/engineering/OUTSTANDING_WORK_AND_OPTIMIZATION_MAP.md)
+and CI at the corrected documentation head before final acceptance.
+Schedule dates are proposed.
 
 ### 2026-11-28 — MD-01 reconciliation after readiness observability
 

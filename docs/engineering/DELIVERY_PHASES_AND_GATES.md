@@ -412,12 +412,44 @@ report IDs, survivor keys and run-local navigation on the frozen fixture.
 The declared minimum `markdown-it-py>=3` stands. This evidence covers the
 three tested versions and the frozen fixture.
 
-**Remaining G2 decision.** Review source coverage and explain all inclusions
-and exclusions on the intended inputs. Disposition reserved Chronicle
-framing in that scope, then verify stable locators, identities and replay.
-Verify temporal roles and evidence locators, including assigned ordering
-dates and explicit unknowns, under the separate TIME-01 work. The maintainer
-must record G2 acceptance. CI-01 source import isolation remains separate.
+**Remaining G2 decision.** Independently verify the frozen intended-input
+inventory, byte and span ledger, candidate-to-survivor joins and retained
+same-mode replay before accepting MD-01 completion. [PR #39](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/39)
+preserves the historical characterization and [PR #41](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/41)
+records separate accounting corrections. The bounded offline assessment was
+prepared under [#15][i15]. Independent review remains pending.
+
+Substantive excluded introductions must have testable source-context
+discoverability. For the pinned five-input cohort, include the Evolution
+source introduction at lines 3–8 in the review fixture. Starting at the
+report or its source index, follow a visible reference to the original
+source identity and exact line span. Verify the referenced digest, span and
+original bytes against the pinned snapshot. Verify the introduction remains
+source context and emits no event. A filename list alone leaves this
+criterion open. Record whether the existing artifacts satisfy the test and
+specify the missing hop if they do not.
+
+An independent reviewer inventories the substantive facts in each excluded
+introduction with their source locators. For each fact, record whether it
+qualifies or contextualizes emitted events, whether report readers can reach
+the relevant context through the verified reference, and whether exclusion
+could change the interpretation. Record unresolved or inaccessible context
+as an open acceptance item. Keep introductions in source context. Do not
+manufacture events or assign synthetic survivor associations.
+
+Keep the historical legacy producer attestation for unrepresented bytes
+**BLOCKED** because the producer recorded no raw digest for those bytes.
+Pinned snapshots and reconstructed legacy staged output corroborate
+coverage within their recorded scope. Keep explicit rejection of reserved
+month/event framing collisions with source preservation and a diagnostic.
+Consider lossless handling only after a demonstrated need and separate
+compatibility review.
+
+Verify temporal roles and evidence locators under the separate queued
+[TIME-01 contract](#time-01-proposed-issue-contract), including assigned
+ordering dates and explicit unknowns. The maintainer records MD-01
+completion and the separate G2 decision. CI-01 source import isolation
+remains separate.
 
 **Acceptance.** Attribute every source line to a recorded span or exclusion.
 Preserve source hashes. At default levels the candidate should emit only Alpha
@@ -445,6 +477,40 @@ Document identity and schema compatibility for any changes. Assigned dates
 remain identifiable as ordering metadata. Freeze taxonomy, annotation rubric,
 thresholds and baselines for Phase 3. Promote temporal and multilingual
 follow-ups to issues when their interfaces are characterized.
+
+### TIME-01 proposed issue contract
+
+**Proposed title:** WHS-TIME-01 — Preserve temporal evidence, precision and
+ordering provenance. **Owner role:** Chronicle implementer with an independent
+reviewer. TIME-01 belongs to Phase 2 and G2. It remains queued without an owner
+issue or an execution slot. At the MD-01 exit handoff, create its owner
+issue from this contract and request separate admission. The handoff requires
+independent MD-01 verification and explicit completion acceptance. Schedule
+dates and slice sequencing are proposed.
+
+**Scope.** Characterize fuzzy parsing that supplies unsupported date parts,
+partial-date precision, day/month ambiguity in numeric forms, hard-coded
+year filtering and inconsistent date validation among ingestion, merge and
+presentation. At the reviewed baseline, Chronicle ingest calls dateutil
+with a fuzzy fixed default and a 2022–2027 window. The structural Markdown
+adapter validates ISO ordering dates separately. Preserve the 17 historical
+default ordering-date observations as assigned metadata. No incident date
+is established by those observations.
+
+| Slice | Proposed deliverable and acceptance evidence |
+| --- | --- |
+| T0 — Baseline freeze | Pin revision, supported inputs, parser versions, date call sites, existing date/identity fixtures, source spans and original receipts. Freeze expected evidence and preserve the historical fallback observations. |
+| T1 — Characterization | Use synthetic fixtures for absent or partial dates, default-filled parts, ambiguous numeric order, invalid calendar values, ranges, conflicting dates and in/out-of-window years. Compare stage diagnostics and accepted values at ingestion, merge and presentation. Distinguish reproduced behavior, static observations and reported defects. |
+| T2 — Temporal contract | Define role (occurred, published, observed, recorded, retrieved or assigned), precision (day, month, year or other accepted granularity) and knowledge status (evidence-supported, unknown or unresolved ambiguity) separately. Bind evidence values to source locators. Keep an unsupported occurrence date explicitly unknown. Decide whether and under what conditions undated events are accepted, rejected or held for review. Define when an ordering value may be assigned, how it is labeled, and how its provenance is retained separately from occurrence evidence. Decide ambiguity, partial precision, invalid dates and year policy. Obtain an explicit compatibility decision before changing any public representation. |
+| T3 — Ingestion | Apply the accepted validation contract in the authorized implementation slice. Cover invalid, partial, ambiguous and absent dates with explicit dispositions. Retain source bytes/spans, raw expressions and ordering provenance. |
+| T4 — Merge identity | Characterize how date roles, precision and ordering affect date/body identity, survivor keys and repeatability. Require fixtures for equal, conflicting and unknown dates. Obtain an accepted compatibility contract before changing merge keys, survivor identity or schemas. Document old and new identities, supported consumers and replay behavior, and any migration or evidence invalidation. CORE-02 retains unrelated whitespace/body merge equivalence. |
+| T5 — Presentation | Verify rendered ordering and label evidence dates, partial precision, assigned ordering dates and unknowns distinctly. Trace displayed temporal claims to role and source locators. |
+| T6 — Qualification | After affected temporal changes, require fresh paired replays with verified source and installed origins on pinned synthetic fixtures, the frozen five-source, 17-event MD-01 cohort, and a separately authorized non-MD-01 topic. Require evidence-supported temporal values with locators or explicit unknowns. Verify lineage, diagnostics, compatibility and legacy consumer behavior. Document identity changes and evidence invalidation, and preserve all historical MD-01 artifacts and original receipts. Record independent qualification and a separate maintainer G2 decision under existing gates. These are future acceptance requirements. Each execution requires its own authorization. |
+
+The issue tracks the agreed temporal contract and its evidence. Production
+implementation, any public schema change, and execution beyond an approved
+slice require their own authorization. Keep CLI-01 and SEC-01 in slots 2
+and 3. Record G1 and all four B3 re-entry criteria at the actual slot exit.
 
 ## Phase 3 — Corpus acceptance
 
@@ -785,6 +851,15 @@ assertion failures. Accepted coverage is limited to the declared
 repository qualification modes and guarded launch paths. P2 remains
 deferred, slot 2 is vacant, and aggregate G5 remains pending.
 
+**Current CI boundary (2026-11-28).** CI-01 P1 is complete within its accepted
+Windows/Linux import-origin and installed-origin scope. Aggregate G5 still
+requires the CLI-01 complete installed workflow and other gate evidence.
+The Windows DOCX-extra job already runs `Real DOCX CLI test`. It creates a
+minimal DOCX, runs `wordpipe.cli.main --no-flatten`, and reopens a nonempty
+result. The [reviewed main workflow](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46150447911)
+passed this step. DOCX capability and external consumer qualification remain
+under DOCX-01 and INT-01, with atomic publication under SAFE-01.
+
 **Proposed CLI-01 admission.** Qualify the documented complete Chronicle
 workflow and supported wrappers from a clean non-editable wheel on Windows
 and Linux. Run from neutral directories with verified installed origins.
@@ -1039,8 +1114,8 @@ technical evidence and historical remediation.
 | ID | Priority | Work package | GitHub issue | Responsible role | State and activation or acceptance contract |
 |---|---|---|---|---|---|
 | GOV-01 | P0 | Roadmap and evidence reconciliation | [#14][i14] | Maintainer | ACCEPT / closed. [#19][pr19] merged with history preserved; slot 1 released. |
-| MD-01 | P1 | Structure-aware Markdown ingestion | [#15][i15] | Chronicle implementer | Admitted in slot 1. Verify fenced headings, source coverage, stable locators and replay (G2). |
-| TIME-01 | P1 | Temporal evidence and date semantics | To-create | Chronicle implementer | Queued. Start after MD-01 establishes spans. Verify all date roles, locators and explicit unknowns (G2). |
+| MD-01 | P1 | Structure-aware Markdown ingestion | [#15][i15] | Chronicle implementer | Admitted in slot 1 pending independent evidence verification and explicit completion acceptance. Verify substantive excluded context is discoverable, framing is rejected with preservation, and locators and replay are stable (G2). |
+| TIME-01 | P1 | Temporal evidence and date semantics | To-create | Chronicle implementer | Queued. Create the owner issue and request separate admission at the MD-01 exit handoff. See the [proposed T0–T6 issue contract](#time-01-proposed-issue-contract) (G2). |
 | CORP-01 | P1 | Flowers semantic corpus acceptance | [#16][i16] | Corpus lead + independent reviewers | Queued. Prepare rubric offline. Score after G2 decisions, frozen taxonomy and authorization of the local inventory (G3). |
 | NLP-01 | P1 | Multilingual normalization and taxonomy | To-create | NLP lead + reviewer | Queued. Define annotation, then measure normalized Persian/English keyword and phrase behavior, offsets and per-label results (G2, G3). |
 | CORE-01 | P1 | Reference builder and manual comparison | To-create | Chronicle implementer | Queued. First characterize merge equivalence via subordinate CORE-02 [#36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36) with G3-core synthetic fixtures (same date/body, distinct title, indentation/code/Markdown and survivor lineage); retain current identity until approved compatibility decision. Reuse verified survivors, resolvable links, repeatability and manual comparison disposition (G4). |
