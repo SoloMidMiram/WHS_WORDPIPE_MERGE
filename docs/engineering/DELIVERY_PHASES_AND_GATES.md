@@ -429,6 +429,14 @@ source context and emits no event. A filename list alone leaves this
 criterion open. Record whether the existing artifacts satisfy the test and
 specify the missing hop if they do not.
 
+An independent reviewer inventories the substantive facts in each excluded
+introduction with their source locators. For each fact, record whether it
+qualifies or contextualizes emitted events, whether report readers can reach
+the relevant context through the verified reference, and whether exclusion
+could change the interpretation. Record unresolved or inaccessible context
+as an open acceptance item. Keep introductions in source context. Do not
+manufacture events or assign synthetic survivor associations.
+
 Keep the historical legacy producer attestation for unrepresented bytes
 **BLOCKED** because the producer recorded no raw digest for those bytes.
 Pinned snapshots and reconstructed legacy staged output corroborate
@@ -493,11 +501,11 @@ is established by those observations.
 | --- | --- |
 | T0 — Baseline freeze | Pin revision, supported inputs, parser versions, date call sites, existing date/identity fixtures, source spans and original receipts. Freeze expected evidence and preserve the historical fallback observations. |
 | T1 — Characterization | Use synthetic fixtures for absent or partial dates, default-filled parts, ambiguous numeric order, invalid calendar values, ranges, conflicting dates and in/out-of-window years. Compare stage diagnostics and accepted values at ingestion, merge and presentation. Distinguish reproduced behavior, static observations and reported defects. |
-| T2 — Temporal contract | Record occurred, published, observed, recorded, retrieved and assigned roles with precision and a source locator or explicit unknown. Define handling of ambiguity, partial values, invalid dates, year policy and assigned ordering keys. Obtain an explicit compatibility decision before changing any public representation. |
+| T2 — Temporal contract | Define role (occurred, published, observed, recorded, retrieved or assigned), precision (day, month, year or other accepted granularity) and knowledge status (evidence-supported, unknown or unresolved ambiguity) separately. Bind evidence values to source locators. Keep an unsupported occurrence date explicitly unknown. Decide whether and under what conditions undated events are accepted, rejected or held for review. Define when an ordering value may be assigned, how it is labeled, and how its provenance is retained separately from occurrence evidence. Decide ambiguity, partial precision, invalid dates and year policy. Obtain an explicit compatibility decision before changing any public representation. |
 | T3 — Ingestion | Apply the accepted validation contract in the authorized implementation slice. Cover invalid, partial, ambiguous and absent dates with explicit dispositions. Retain source bytes/spans, raw expressions and ordering provenance. |
-| T4 — Merge identity | Characterize how date roles, precision and ordering affect date/body identity, survivor keys and repeatability. Require fixtures for equal, conflicting and unknown dates and an approved compatibility disposition for any identity delta. CORE-02 retains unrelated whitespace/body merge equivalence. |
+| T4 — Merge identity | Characterize how date roles, precision and ordering affect date/body identity, survivor keys and repeatability. Require fixtures for equal, conflicting and unknown dates. Obtain an accepted compatibility contract before changing merge keys, survivor identity or schemas. Document old and new identities, supported consumers and replay behavior, and any migration or evidence invalidation. CORE-02 retains unrelated whitespace/body merge equivalence. |
 | T5 — Presentation | Verify rendered ordering and label evidence dates, partial precision, assigned ordering dates and unknowns distinctly. Trace displayed temporal claims to role and source locators. |
-| T6 — Qualification | Review source and installed replay on pinned synthetic fixtures, lineage and compatibility, diagnostics, legacy consumer behavior, and preservation of retained receipts. Record independent qualification and a separate maintainer G2 decision under existing gates. |
+| T6 — Qualification | After affected temporal changes, require fresh paired replays with verified source and installed origins on pinned synthetic fixtures, the frozen five-source, 17-event MD-01 cohort, and a separately authorized non-MD-01 topic. Require evidence-supported temporal values with locators or explicit unknowns. Verify lineage, diagnostics, compatibility and legacy consumer behavior. Document identity changes and evidence invalidation, and preserve all historical MD-01 artifacts and original receipts. Record independent qualification and a separate maintainer G2 decision under existing gates. These are future acceptance requirements. Each execution requires its own authorization. |
 
 The issue tracks the agreed temporal contract and its evidence. Production
 implementation, any public schema change, and execution beyond an approved

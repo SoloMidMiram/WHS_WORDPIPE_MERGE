@@ -2,7 +2,7 @@
 
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
-> **Last Updated:** 2026-11-27
+> **Last Updated:** 2026-11-28
 > Dated entries identify their reviewed branch and PR.
 
 ## Current delivery roadmap
@@ -56,12 +56,17 @@ CLI smoke is existing evidence for the no-flatten path. Reassess G1 and B3
 at each slot exit. G1/G2 remain REVISE, B3 deferred, G5 pending and v0.2
 NO-GO. G3-core and G4-core remain mandatory v0.2 requirements.
 
-Documentation branch `codex/md01-time01-roadmap-reconciliation`. Draft PR
-number pending at preparation. The repository map was checked and its
-routes still apply. Review the [delivery plan](docs/engineering/DELIVERY_PHASES_AND_GATES.md)
-and [finding ownership](docs/engineering/OUTSTANDING_WORK_AND_OPTIMIZATION_MAP.md)
-with the exact documentation head and its CI before acceptance. Schedule
-dates are proposed.
+Draft [PR #43](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/43),
+branch `codex/md01-time01-roadmap-reconciliation`, received independent
+**REVISE** at reviewed head `d8a9ab858aa64144bffee6c02b83adade20c1fa7`
+against base `94e101e833feca3311cb648a25778504b4afd38a`. The corrections
+add semantic review of excluded introductions, strengthen the TIME-01 T2,
+T4 and T6 acceptance contract, and complete finding ownership. The
+repository map was checked and its routes still apply. Recheck the
+[delivery plan](docs/engineering/DELIVERY_PHASES_AND_GATES.md),
+[finding ownership](docs/engineering/OUTSTANDING_WORK_AND_OPTIMIZATION_MAP.md)
+and CI at the corrected documentation head before final acceptance.
+Schedule dates are proposed.
 
 ### 2026-11-28 — MD-01 reconciliation after readiness observability
 
