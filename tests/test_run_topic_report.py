@@ -1404,3 +1404,79 @@ def test_write_source_attribution_order_follows_staged_files_and_slash_lookup(tm
     assert [s["staged_filename"] for s in attribution["sources"]] == ["01_a.md", "02_b.md"]
     assert attribution["sources"][0]["source_file"] == "a.md"
     assert attribution["sources"][1]["source_file"] == "b.md"
+
+
+@pytest.mark.parametrize("sidecar_state", ["new", "write_failure", "stale"])
+def test_generic_source_manifest_publishes_links_only_after_sidecar(tmp_path, monkeypatch, sidecar_state):
+    from wordpipe.chronicle import index, source_context
+    from wordpipe.chronicle.markdown_sections import SourceLines
+
+    manifest = _valid_manifest_dict()
+    manifest["input_dir"] = str(tmp_path / "sources")
+    coverage = [{"source_file": "notes.md", "staged_file": "staged.md", "staged_event_count": 0}]
+    events = []
+    correlation = {"report_events": []}
+    locator = source_context.make_locator("notes.md", "legacy-v1", SourceLines.from_bytes(b"Intro.\n"), 0, 1)
+    monkeypatch.setattr(runner, "_source_context_locators",
+                        lambda *args: ([locator], {"notes.md": {"status": "verified", "locator": locator}}))
+    appendix = tmp_path / "pipeline" / "appendix"
+    appendix.mkdir(parents=True)
+    sidecar = appendix / source_context.SIDECAR_NAME
+    if sidecar_state == "stale":
+        sidecar.write_text("previous sidecar", encoding="utf-8")
+    real_write = index.safe_write
+    writes = []
+
+    def write(path, content):
+        writes.append(path.name)
+        if path == sidecar and sidecar_state == "write_failure":
+            raise OSError("private failure details")
+        if path.name == "source_manifest.md" and f"#{locator.selector}" in content:
+            assert sidecar.read_text(encoding="utf-8") == source_context.serialize_locators([locator])
+        real_write(path, content)
+
+    monkeypatch.setattr(index, "safe_write", write)
+    runner.publish_generic_source_manifest(
+        tmp_path, manifest, {"source_lineage": coverage}, {"events": events}, correlation, "legacy-v1", (2,),
+    )
+    assert writes[-1] == "source_manifest.md"
+    manifest_text = (appendix / "source_manifest.md").read_text(encoding="utf-8")
+    if sidecar_state == "new":
+        assert writes == [sidecar.name, "source_manifest.md"]
+        assert f"#{locator.selector}" in manifest_text
+    else:
+        assert "Unavailable (sidecar_unavailable)" in manifest_text
+        assert locator.selector not in manifest_text and "private failure details" not in manifest_text
+        if sidecar_state == "stale":
+            assert sidecar.read_text(encoding="utf-8") == "previous sidecar"
+        else:
+            assert not sidecar.exists()
+
+
+def test_generic_source_manifest_preserves_custom_and_direct_templates(tmp_path, monkeypatch):
+    from wordpipe.chronicle import index
+
+    manifest = _valid_manifest_dict()
+    custom_dir = tmp_path / "templates"
+    custom_dir.mkdir()
+    (custom_dir / "source_manifest.md.j2").write_text(
+        "custom {{ total_events }} {{ sources[0].name }}", encoding="utf-8",
+    )
+    config = tmp_path / "index.json"
+    config.write_text(json.dumps({"templates_dir": str(custom_dir)}), encoding="utf-8")
+    manifest["index_config"] = str(config)
+    coverage = [{"source_file": "some_name.md", "staged_file": "staged.md", "staged_event_count": 0}]
+    correlation = {"report_events": []}
+    monkeypatch.setattr(runner, "_source_context_locators",
+                        lambda *args: ([], {"some_name.md": {"status": "absent"}}))
+    runner.publish_generic_source_manifest(
+        tmp_path, manifest, {"source_lineage": coverage}, {"events": []}, correlation, "legacy-v1", (2,),
+    )
+    rendered = tmp_path / "pipeline" / "appendix" / "source_manifest.md"
+    assert rendered.read_text(encoding="utf-8") == "custom 0 some_name.md"
+    context = runner.verified_source_manifest(coverage, [], correlation)
+    direct = index.render_template(
+        "source_manifest.md.j2", context, templates_dir=str(Path(_repo_root()) / "pipeline" / "templates"),
+    )
+    assert "| 1 | some_name.md | 0 | no events |" in direct
+    assert "Source context" not in direct

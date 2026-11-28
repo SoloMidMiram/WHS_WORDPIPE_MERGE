@@ -6,15 +6,19 @@ import os
 import shutil
 import subprocess
 import sys
+from html.parser import HTMLParser
 from importlib.metadata import version
 from pathlib import Path
 
 import pytest
+from markdown_it import MarkdownIt
 
 from tools import compare_markdown_modes as comparison
 from tools import prepare_generic_markdown_chronicle as adapter
 from tools import run_topic_report as runner
+from wordpipe.chronicle import source_context
 from wordpipe.chronicle.markdown_sections import (
+    SourceLines,
     STRUCTURAL_LINEAGE_SCHEMA,
     STRUCTURAL_MODE,
     validate_parser_provenance,
@@ -235,6 +239,48 @@ def test_verified_source_coverage_contract():
     assert manifest["total_events"] == 1
 
 
+class ManifestLinks(HTMLParser):
+    def __init__(self, markdown):
+        super().__init__()
+        self.links = []
+        self.anchors = []
+        self.feed(MarkdownIt("commonmark", {"html": True}).enable("table").render(markdown))
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            attributes = dict(attrs)
+            if "href" in attributes:
+                self.links.append(attributes["href"])
+            if "id" in attributes:
+                self.anchors.append(attributes["id"])
+
+
+def assert_context_route(run, source_root, expected_spans):
+    summary = ManifestLinks((run / "RUN_SUMMARY.md").read_text(encoding="utf-8"))
+    (manifest_link,) = [link for link in summary.links if link.endswith("/source_manifest.md")]
+    manifest_path = run / manifest_link
+    rendered = ManifestLinks(manifest_path.read_text(encoding="utf-8"))
+    (sidecar_link,) = [link for link in rendered.links if link == source_context.SIDECAR_NAME]
+    sidecar = manifest_path.parent / sidecar_link
+    selectors = [link[1:] for link in rendered.links if link.startswith("#")]
+    assert rendered.anchors == selectors
+    assert len(selectors) == len(set(selectors)) == len(expected_spans)
+    for selector in selectors:
+        result = source_context.verify_selector(sidecar, selector, source_root=source_root)
+        assert result["status"] == "verified"
+        name = result["source_file"]
+        expected, mode = expected_spans[name]
+        original = (source_root / name).read_bytes()
+        assert original[result["start_byte"]:result["end_byte"]] == expected
+        assert result["source_sha256"] == hashlib.sha256(original).hexdigest()
+        assert (result["start_line"], result["end_line"]) == (
+            original[:result["start_byte"]].count(b"\n") + 1,
+            original[:result["end_byte"]].count(b"\n"),
+        )
+        assert result["provenance"] == source_context.PROVENANCE[mode]
+    return sidecar, selectors
+
+
 @pytest.mark.skipif(
     not shutil.which("powershell" if sys.platform == "win32" else "pwsh"),
     reason="paired Chronicle replay requires platform PowerShell",
@@ -246,11 +292,20 @@ def test_paired_replay(tmp_path):
     assert hashlib.sha256(fixture).hexdigest() == FROZEN_SHA
     source = sources / "md01_structure.md"
     source.write_bytes(fixture)
+    context_only = sources / "zz-context-only.md"
+    context_only_bytes = b"Synthetic context without an event.\n"
+    context_only.write_bytes(context_only_bytes)
     runs = {}
     old_bytes = {}
     for structural in (False, True):
         config = manifest(tmp_path, structural=structural)
         runs[structural] = []
+        locator_evidence = []
+        mode = STRUCTURAL_MODE if structural else "legacy-v1"
+        expected_intro = fixture[:fixture.index(b"## Alpha")]
+        if structural:
+            expected_intro = expected_intro[len(b"---\ntitle: Synthetic Markdown\n---\n"):]
+
         for run_id in ("one", "two"):
             if not structural and run_id == "two":
                 config["adapter"]["markdown_mode"] = "legacy-v1"
@@ -258,9 +313,22 @@ def test_paired_replay(tmp_path):
             run = Path(result["run_dir"])
             assert all(code == 0 for code in result["exit_codes"].values()), (run / "run.log").read_text(encoding="utf-8")
             source_manifest = (run / "pipeline/appendix/source_manifest.md").read_text(encoding="utf-8")
-            assert "md01_structure.md" in source_manifest
+            assert "md01_structure.md" in MarkdownIt("commonmark", {"html": True}).render(source_manifest)
+            assert "zz-context-only.md | 0 | no events | [Source context]" in source_manifest
             assert "Merged Chronicle" not in source_manifest
+            assert "Unassigned preamble" not in source_manifest
+            assert str(sources) not in source_manifest
+            assert ("legacy producer bytes unverified" in source_manifest) == (not structural)
+            sidecar, selectors = assert_context_route(run, sources, {
+                source.name: (expected_intro, mode), context_only.name: (context_only_bytes, mode),
+            })
+            locator_evidence.append((sidecar.read_bytes(), selectors, source_manifest))
             runs[structural].append(run)
+        assert locator_evidence[0] == locator_evidence[1]
+        for index_name in ("event_index.md", "theme_index.md"):
+            first, second = [(run / "pipeline" / "appendix" / index_name).read_bytes()
+                             for run in runs[structural]]
+            assert first == second
         for name in ("event_lineage.json", "event_correlation.json"):
             first, second = [json.loads((path / name).read_text(encoding="utf-8")) for path in runs[structural]]
             assert without_run_id(first) == without_run_id(second)
@@ -296,4 +364,214 @@ def test_paired_replay(tmp_path):
         structural_ids = {row["structural"][field] for row in candidates if row["structural"] and field in row["structural"]}
         assert len(legacy_ids) == 4 and len(structural_ids) == 2 and legacy_ids.isdisjoint(structural_ids)
     assert source.read_bytes() == fixture
+    assert context_only.read_bytes() == context_only_bytes
     assert all(path.read_bytes() == content for path, content in old_bytes.items())
+
+
+@pytest.mark.parametrize("name", [
+    "../source.md", "dir/source.md", r"dir\source.md", "/source.md", r"\\server\source.md",
+    "C:source.md", "source:stream.md", "file:source.md", "%2e%2e%2fsource.md",
+    "source.md.", "source.md ", "CON.md", "nul.txt.md", "AUX .md", "LPT\u00b9.md",
+    "CONIN$.md", "bad\nname.md", "bad\u202ename.md",
+])
+def test_source_context_rejects_unsafe_names_before_access(tmp_path, monkeypatch, name):
+    def unexpected_access(*args, **kwargs):
+        pytest.fail("filesystem access for an unsafe basename")
+
+    monkeypatch.setattr(Path, "resolve", unexpected_access)
+    with pytest.raises(source_context.ContextUnavailable, match="unsafe_source_identity"):
+        source_context.read_source(tmp_path, name)
+
+
+@pytest.mark.parametrize("changes", [
+    {"start_line": True}, {"start_line": "1"}, {"start_line": 1.0}, {"start_line": 0},
+    {"end_line": 0}, {"start_byte": -1}, {"end_byte": 0}, {"source_sha256": "X" * 64},
+    {"mode": "future"}, {"provenance": "structural-producer-accounting"}, {"extra": "field"},
+])
+def test_source_context_rejects_invalid_records(tmp_path, changes):
+    source = SourceLines.from_bytes(b"intro\n## Heading\nBody.\n")
+    locator = source_context.make_locator("notes.md", "legacy-v1", source, 0, 1)
+    document = json.loads(source_context.serialize_locators([locator]))
+    document["locators"][0].update(changes)
+    sidecar = tmp_path / source_context.SIDECAR_NAME
+    sidecar.write_text(json.dumps(document), encoding="utf-8")
+    assert source_context.verify_selector(sidecar, locator.selector, source_root=tmp_path) == {
+        "status": "unavailable", "reason": "invalid_locator",
+    }
+
+
+def test_source_context_bindings_and_relocation(tmp_path):
+    source_root = tmp_path / "sources"
+    source_root.mkdir()
+    original = "Pre\u00e1mble\r\n## Heading\r\nBody.\r\n".encode()
+    source_file = source_root / "notes.md"
+    source_file.write_bytes(original)
+    source = SourceLines.from_bytes(original)
+    locator = source_context.make_locator(source_file.name, "legacy-v1", source, 0, 1)
+    serialized = source_context.serialize_locators([locator])
+    sidecar = tmp_path / source_context.SIDECAR_NAME
+    sidecar.write_text(serialized, encoding="utf-8")
+
+    def verify(selector=locator.selector, root=source_root):
+        return source_context.verify_selector(sidecar, selector, source_root=root)
+
+    verified = verify()
+    assert verified["status"] == "verified"
+    assert verified["end_byte"] == original.index(b"##")
+    assert verified["end_line"] == 1
+    assert "Pre" not in serialized and str(source_root) not in serialized
+    cli = [sys.executable, "-m", "wordpipe.chronicle.source_context", str(sidecar), locator.selector]
+    result = subprocess.run([*cli, "--source-root", str(source_root)], cwd=ROOT, capture_output=True, check=True)
+    assert json.loads(result.stdout) == verified
+    assert subprocess.run(cli, cwd=ROOT, capture_output=True).returncode == 2
+
+    copied = shutil.copytree(source_root, tmp_path / "relocated")
+    moved = tmp_path / "report"
+    moved.mkdir()
+    moved_sidecar = Path(shutil.copyfile(sidecar, moved / sidecar.name))
+    assert source_context.verify_selector(moved_sidecar, locator.selector, source_root=copied) == verified
+    assert verify(root=moved)["reason"] == "source_unavailable"
+    for changed in (original.replace(b"Pre", b"Tre"), original.replace(b"Body", b"Data")):
+        source_file.write_bytes(changed)
+        assert verify()["reason"] == "source_digest_mismatch"
+    source_file.unlink()
+    assert verify()["reason"] == "source_unavailable"
+
+    source_file.write_bytes(original)
+    for change, reason in [
+        ({"$schema": "source-context-v2"}, "unsupported_sidecar"),
+        ({"locators": []}, "selector_unavailable"),
+    ]:
+        document = json.loads(serialized)
+        document.update(change)
+        sidecar.write_text(json.dumps(document), encoding="utf-8")
+        assert verify()["reason"] == reason
+    document = json.loads(serialized)
+    record = document["locators"][0]
+    document["locators"].append(dict(record))
+    sidecar.write_text(json.dumps(document), encoding="utf-8")
+    assert verify()["reason"] == "ambiguous_locator"
+    alias = source_context.make_locator("NOTES.md", "legacy-v1", source, 0, 1)
+    document["locators"][1] = json.loads(source_context.serialize_locators([alias]))["locators"][0]
+    sidecar.write_text(json.dumps(document), encoding="utf-8")
+    assert verify()["reason"] == "ambiguous_locator"
+
+    document["locators"].pop()
+    record.update(source.span(2, 3))  # Valid body coordinates under the report's original selector.
+    sidecar.write_text(json.dumps(document), encoding="utf-8")
+    assert verify()["reason"] == "selector_mismatch"
+    for invalid_span in ({"start_byte": 1}, {"end_line": 100}, {"end_byte": 100}):
+        record = {**json.loads(serialized)["locators"][0], **invalid_span}
+        record["selector"] = source_context._selector(record)
+        document["locators"] = [record]
+        sidecar.write_text(json.dumps(document), encoding="utf-8")
+        assert verify(selector=record["selector"])["reason"] == "source_coordinates_mismatch"
+    sidecar.write_text('{"$schema":"a","$schema":"source-context-v1","locators":[]}', encoding="utf-8")
+    assert verify()["reason"] == "invalid_sidecar"
+
+
+def test_source_context_aliases_do_not_read_sources(tmp_path, monkeypatch):
+    outside = tmp_path / "outside.md"
+    outside.write_bytes(b"Private fixture")
+    root = tmp_path / "sources"
+    root.mkdir()
+    (root / "Notes.md").write_bytes(b"Notes")
+    try:
+        (root / "outside.md").symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pass  # Windows runners may lack symlink privileges.
+
+    def forbid_read(*args):
+        pytest.fail("an alias must not read the source")
+
+    monkeypatch.setattr(Path, "read_bytes", forbid_read)
+    with pytest.raises(source_context.ContextUnavailable, match="ambiguous_source_identity"):
+        source_context.read_source(root, "notes.md")
+    if (root / "outside.md").is_symlink():
+        with pytest.raises(source_context.ContextUnavailable, match="unsafe_source_identity"):
+            source_context.read_source(root, "outside.md")
+
+
+@pytest.mark.parametrize("mode", ["legacy-v1", STRUCTURAL_MODE])
+def test_context_publication_boundaries_and_unavailable_sources(tmp_path, mode):
+    sources = tmp_path / "sources"
+    sources.mkdir()
+    source_name = "[label](https-example.md).md"
+    source = sources / source_name
+    frontmatter = b"---\r\nscope: synthetic\r\n---\r\n"
+    intro = "Introducci\u00f3n privada\r\n\r\n".encode()
+    original = frontmatter + intro + b"## Empty\r\n\r\n## Event 2025-01-01\r\nBody.\r\n"
+    source.write_bytes(original)
+    zero = b"Preamble with zero candidates.\n"
+    (sources / "zero.md").write_bytes(zero)
+    (sources / "blank.md").write_bytes(b"\r\n \r\n")
+    run = tmp_path / "run"
+    run.mkdir()
+    metrics_file = run / "prepare_metrics.json"
+    metrics = adapter.prepare(sources, run / "staged_input", metrics_file, markdown_mode=mode)
+    lineage = runner.validate_and_finalize_event_lineage(
+        metrics, metrics_file, topic="md01_synthetic", run_id="run",
+        require_event_lineage=True, markdown_mode=mode,
+    )
+    (event,) = lineage["events"]
+    assert event["candidate_ordinal"] == 2
+    event["report_event_id"] = "synthetic-join"
+    correlation = {"report_events": [{"report_event_id": "synthetic-join",
+                                      "source_event_ids": [event["source_event_id"]]}]}
+    config = manifest(tmp_path, structural=mode == STRUCTURAL_MODE)
+    def publish():
+        fresh_run = tmp_path / f"publish-{len(list(tmp_path.glob('publish-*')))}"
+        shutil.copytree(run / "staged_input", fresh_run / "staged_input")
+        runner.publish_generic_source_manifest(fresh_run, config, metrics, lineage, correlation, mode, (2,))
+        return fresh_run / "pipeline" / "appendix"
+
+    appendix = publish()
+    sidecar = appendix / source_context.SIDECAR_NAME
+    rendered_markdown = (appendix / "source_manifest.md").read_text(encoding="utf-8")
+    rendered = ManifestLinks(rendered_markdown)
+    assert rendered.links == [*(f"#{anchor}" for anchor in rendered.anchors), sidecar.name]
+    assert len(rendered.anchors) == 2
+    assert "blank.md | 0 | no events | None" in rendered_markdown
+    assert "zero.md | 0 | no events | [Source context]" in rendered_markdown
+    assert "Preamble with zero candidates" not in rendered_markdown
+    assert "Introducci" not in rendered_markdown and "scope: synthetic" not in rendered_markdown
+    expected = intro if mode == STRUCTURAL_MODE else frontmatter + intro
+    for anchor in rendered.anchors:
+        result = source_context.verify_selector(sidecar, anchor, source_root=sources)
+        assert result["status"] == "verified"
+        if result["source_file"] == source_name:
+            assert original[result["start_byte"]:result["end_byte"]] == expected
+            assert (result["start_line"], result["end_line"]) == ((4 if mode == STRUCTURAL_MODE else 1), 5)
+        else:
+            assert result["source_file"] == "zero.md"
+            assert (result["start_byte"], result["end_byte"]) == (0, len(zero))
+    def publish_manifest():
+        return (publish() / "source_manifest.md").read_text(encoding="utf-8")
+
+    source.unlink()
+    updated = publish_manifest()
+    assert "Unavailable (source_unavailable)" in updated
+    assert len(ManifestLinks(updated).anchors) == 1
+
+    source.write_bytes(original)
+    if mode == STRUCTURAL_MODE:
+        accounting = lineage["source_accounting"]
+        producer = next(row for row in accounting if row["source_file"] == source.name)
+        accounting.append(producer)
+        updated = publish_manifest()
+        assert "Unavailable (invalid_source_accounting)" in updated
+        accounting.pop()
+        preamble = next(span for span in producer["spans"] if span["kind"] == "preamble")
+        preamble.update(start_line=6, end_line=6)
+        assert "Unavailable (invalid_source_accounting)" in publish_manifest()
+        lineage["parser_provenance"]["distribution_version"] = "0.0.1"
+        assert "Unavailable (incompatible_parser_provenance)" in publish_manifest()
+    else:
+        # A new report-time snapshot can verify changed excluded bytes when projection agrees.
+        source.write_bytes(original.replace(b"privada", b"altered"))
+        assert len(ManifestLinks(publish_manifest()).anchors) == 2
+        staged = run / "staged_input" / event["staged_file"]
+        staged.write_text(staged.read_text(encoding="utf-8").replace("Body.", "Changed."), encoding="utf-8")
+        updated = publish_manifest()
+        assert "Unavailable (projection_unavailable)" in updated
+        assert len(ManifestLinks(updated).anchors) == 1

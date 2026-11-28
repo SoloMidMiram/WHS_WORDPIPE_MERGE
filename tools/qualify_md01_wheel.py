@@ -89,11 +89,13 @@ def main() -> None:
             [str(python), "-c",
              "from pathlib import Path; from importlib.metadata import version; import runpy,sys; "
              "verify = runpy.run_path('pipeline/_import_origin.py')['verify']; "
-             "verify('wheel', Path.cwd(), sys.argv[1], modules=('wordpipe.chronicle.markdown_sections',)); "
+             "verify('wheel', Path.cwd(), sys.argv[1], modules=('wordpipe.chronicle.markdown_sections', 'wordpipe.chronicle.source_context')); "
              "import markdown_it, wordpipe.chronicle.markdown_sections as m; "
+             "from wordpipe.chronicle import source_context; "
              "verify('wheel', Path.cwd(), sys.argv[1]); "
              "origin = Path(m.__file__).resolve(); print('MD-01 installed origin:', origin); "
              "assert origin.is_relative_to(Path(sys.prefix).resolve()); "
+             "assert Path(source_context.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
              "assert Path(markdown_it.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
              "print('MD-01 installed parser:', version('markdown-it-py'))", str(venv)],
             cwd=checkout, env=env, check=True,
@@ -103,7 +105,8 @@ def main() -> None:
             "tests/test_import_origin.py::test_powershell_bridge_records_foreign_origin_before_ingest",
         ]
         subprocess.run(
-            [*pytest_command, *pytest_args, *bridge_cases, paired],
+            [*pytest_command, *pytest_args, *bridge_cases, paired,
+             "tests/test_md01_markdown_modes.py::test_source_context_bindings_and_relocation"],
             cwd=checkout, env=env, check=True,
         )
 

@@ -35,6 +35,28 @@ See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASE
 
 ## Active narrative roadmap — newest first
 
+### 2026-11-28 — MD-01 source-context implementation candidate
+
+Baseline `c9309220fa6b046ac675b5ca8436afa856a54f4b`. Branch
+`codex/md01-source-context`. The [implementation authority](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15#issuecomment-7243517111)
+covers a generic Markdown Source Manifest and sibling locator sidecar. The
+[repository map](docs/engineering/REPO_MAP.md) routes the package verifier and tests.
+The draft PR will pin the implementation revision and record first-attempt
+source, regression, governance and installed-wheel evidence.
+
+The independently retrieved Evolution input is pinned at
+`3d32ba1ce4292a44a6a509c5a4d3585fc884f9ae`, SHA-256
+`710310e122fe2c38980cbe7204c0dbc6c6b7fc44fbbc1a30dcd1ba9b8cfaa804`.
+Its lines 3–8 remain source context: qualitative framing (3–4), chronological
+editorial selection (4–6), explicit model-version scope (6–7), and narrative
+grouping (7–8). These entries carry no event, date, or survivor association.
+
+Historical legacy producer attestation stays **BLOCKED**. MD-01 stays **REVISE**
+in slot 1 and TIME-01 stays queued. G1 and G2 remain **REVISE**, B3 remains
+deferred, G5 is pending and v0.2 remains **NO-GO**. The next decision is
+independent implementation review. Candidate acceptance would precede a
+separate proposal for render-only intended-input qualification.
+
 ### 2026-11-28 — Proposed MD-01 exit and TIME-01 handoff
 
 Reviewed main `94e101e833feca3311cb648a25778504b4afd38a` and its

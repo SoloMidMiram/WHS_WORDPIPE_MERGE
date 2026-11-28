@@ -92,9 +92,7 @@ def load_completed_run(run: Path, mode: str):
 
 
 def legacy_candidates(source: SourceLines):
-    selected = (match for match in adapter.SECTION_HEADING_RE.finditer(source.text)
-                if len(match.group("marks")) == 2)
-    for ordinal, match in enumerate(selected, 1):
+    for ordinal, match in enumerate(adapter.legacy_heading_matches(source.text), 1):
         start = source.text.count("\n", 0, match.start())
         end = source.text.count("\n", 0, match.end("title")) + 1
         yield {
@@ -141,16 +139,10 @@ def compare(legacy_run: Path, structural_run: Path, input_dir: Path) -> dict:
         ledger = accounting[path.name]
         if source.sha256 != ledger["source_sha256"]:
             raise ValueError(f"{path.name}: input bytes differ from structural snapshot")
-        projected, projected_lineage, _ = adapter.parse_file(path)
         legacy_events = [event for event in legacy["events"] if event["source_file"] == path.name]
         structural_events = [event for event in structural["events"] if event["source_file"] == path.name]
         staged = legacy_run / "staged_input" / Path(legacy_files[path.name]).name
-        expected = adapter.render_staged_markdown(adapter.source_label(path.name) or path.stem, projected)
-        if staged.read_text(encoding="utf-8") != expected or len(projected_lineage) != len(legacy_events):
-            raise ValueError(f"{path.name}: legacy staged output does not replay from the snapshot")
-        for expected_record, actual in zip(projected_lineage, legacy_events, strict=True):
-            if any(actual.get(key) != value for key, value in expected_record.items()):
-                raise ValueError(f"{path.name}: legacy lineage does not replay from the snapshot")
+        adapter.verify_legacy_snapshot(path.name, source, staged, legacy_events)
         old = candidates_by_heading(legacy_candidates(source), legacy_events)
         new = candidates_by_heading(ledger["candidates"], structural_events)
         for heading in sorted(old.keys() | new.keys()):

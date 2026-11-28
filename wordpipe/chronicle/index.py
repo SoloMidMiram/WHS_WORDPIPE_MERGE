@@ -668,10 +668,21 @@ def _render_source_manifest_fallback(context: Dict[str, Any]) -> str:
     sources = context.get("sources", [])
     lines.append(f"**Total sources:** {len(sources)}")
     lines.append("")
-    lines.append("| # | Source Name | Events Contributed | Status |")
-    lines.append("|---|-------------|-------------------|--------|")
+    with_context = "source_context_sidecar" in context
+    columns = " Source context |" if with_context else ""
+    lines.append("| # | Source Name | Events Contributed | Status |" + columns)
+    lines.append("|---|-------------|-------------------|--------|" + ("---|" if with_context else ""))
     for i, src in enumerate(sources, 1):
-        lines.append(f"| {i} | {src.get('name', '')} | {src.get('event_count', 0)} | {src.get('status', '')} |")
+        name = src.get("context_name", src.get("name", ""))
+        line = f"| {i} | {name} | {src.get('event_count', 0)} | {src.get('status', '')} |"
+        if with_context:
+            source_context = src["context"]
+            if source_context["status"] == "absent":
+                line += " None |"
+            else:
+                reason = source_context.get("reason", "template_unavailable")
+                line += f" Unavailable ({reason}) |"
+        lines.append(line)
     lines.append("")
     lines.append("## Source Coverage Summary")
     lines.append("")
