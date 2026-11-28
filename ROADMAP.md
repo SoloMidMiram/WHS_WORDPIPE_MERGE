@@ -35,6 +35,34 @@ See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASE
 
 ## Active narrative roadmap — newest first
 
+### 2026-11-28 — Proposed MD-01 exit and TIME-01 handoff
+
+Reviewed main `94e101e833feca3311cb648a25778504b4afd38a` and its
+[first-attempt main CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46150447911).
+[PR #39](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/39) preserves
+historical characterization. [PR #41](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/41)
+records the separately integrated accounting corrections. The bounded offline
+MD-01 assessment awaits independent evidence verification and explicit
+acceptance, including a testable path from a report or its source index to
+substantive excluded introductions. Historical legacy producer attestation
+for unrepresented bytes stays BLOCKED. Keep reserved-framing rejection and
+source preservation.
+
+The [proposed TIME-01 issue contract](docs/engineering/DELIVERY_PHASES_AND_GATES.md#time-01-proposed-issue-contract)
+defines T0–T6. TIME-01 remains queued. Create its owner issue and request
+separate admission at the MD-01 exit handoff. Slot owners remain MD-01,
+CLI-01 and SEC-01. CI-01 P1 is complete within scope. The real Windows DOCX
+CLI smoke is existing evidence for the no-flatten path. Reassess G1 and B3
+at each slot exit. G1/G2 remain REVISE, B3 deferred, G5 pending and v0.2
+NO-GO. G3-core and G4-core remain mandatory v0.2 requirements.
+
+Documentation branch `codex/md01-time01-roadmap-reconciliation`. Draft PR
+number pending at preparation. The repository map was checked and its
+routes still apply. Review the [delivery plan](docs/engineering/DELIVERY_PHASES_AND_GATES.md)
+and [finding ownership](docs/engineering/OUTSTANDING_WORK_AND_OPTIMIZATION_MAP.md)
+with the exact documentation head and its CI before acceptance. Schedule
+dates are proposed.
+
 ### 2026-11-28 — MD-01 reconciliation after readiness observability
 
 Reconcile [PR #41](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/41), branch
