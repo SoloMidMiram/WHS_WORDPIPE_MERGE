@@ -2,7 +2,7 @@
 
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
-> **Last Updated:** 2026-11-28
+> **Last Updated:** 2026-11-29
 > Dated entries identify their reviewed branch and PR.
 
 ## Current delivery roadmap
@@ -34,6 +34,45 @@ covers MD-01 (#15) in slot 1 for qualification and SEC-01 (#17) in slot 3 for au
 See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (MD-01); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-11-29 — MD-01 local qualification adjudication and intended-input handoff
+
+[Draft PR #44](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/44)
+on `codex/md01-source-context` was reviewed at
+`4a2d20abf20458cf83452ae6ce4fb3a10a32e72b`, based on
+`c9309220fa6b046ac675b5ca8436afa856a54f4b`, tree
+`a65ecad2c33a20e96c728eefdaf4d16d5a00c86e`.
+The [independent review](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/44#pullrequestreview-6103483709)
+records implementation **ACCEPT within tested scope** and integration **REVISE**.
+The five jobs passed on each first-attempt [push](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46180090932)
+and [PR](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46180409076)
+workflow at the reviewed head, including Windows and Linux installed-wheel
+qualification. The five local governance checks also passed at that head.
+
+Offline adjudication verified the original log hashes. Linux recorded 119
+passes, one skip and one failure. The prepare child in
+`test_partial_run_and_no_fallback` could not resolve WordPipe from the
+non-editable local environment. Both Windows attempts stopped before
+collection while loading the interpreter's aiogram pytest plugin. Neither
+failure demonstrated a candidate implementation defect. Retain the failures
+and seek explicit maintainer disposition for this revision while preserving
+all hosted checks and origin requirements. The evidence inventory and
+authorization request are in `_WORK/MD01-PR44-ADJUDICATION-20261129/`.
+The [repository map](docs/engineering/REPO_MAP.md) was checked and its routes
+remain current. This documentation update records the reviewed implementation
+parent. A successor head requires fresh exact-head qualification.
+
+The separate render-only proposal pins the five original inputs, four
+retained reports and matching parser configuration and version. Preflight
+matched 193 retained artifact hashes. The proposed check follows the rendered
+Evolution source-context route in each report to preamble lines 1–9, including
+substantive lines 3–8 and the model-version scope at lines 6–7. It preserves
+the 17 historical event identities per run, bodies, survivor keys, ordering
+metadata and receipts. Intended-input qualification awaits authorization.
+Historical legacy producer attestation remains **BLOCKED**.
+
+MD-01 remains **REVISE** in slot 1 and TIME-01 remains queued. G1 and G2 remain
+**REVISE**, B3 deferred, G5 pending, and v0.2 **NO-GO**.
 
 ### 2026-11-28 — MD-01 source-context implementation candidate
 
