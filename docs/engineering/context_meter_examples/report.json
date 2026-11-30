@@ -1,0 +1,86 @@
+{
+  "groups": [
+    {
+      "acceptance_rate": 1.0,
+      "accepted": 1,
+      "attached": {
+        "cumulative_bytes": null,
+        "events": null,
+        "missing_attempts": 2,
+        "overlap_bytes": null,
+        "repeat_fetches": null,
+        "unique_bytes": null
+      },
+      "attempts": 2,
+      "available_bytes": 44,
+      "avoidable_iterations": {
+        "missing": 0,
+        "observed_sum": 1
+      },
+      "broad_scans": {
+        "missing": 0,
+        "observed_sum": 0
+      },
+      "cache": null,
+      "cached_input_tokens": {
+        "missing": 0,
+        "observed_sum": 160
+      },
+      "calls": {
+        "missing": 0,
+        "observed_sum": 2
+      },
+      "failure_counts": {
+        "review": 1
+      },
+      "input_tokens": {
+        "missing": 0,
+        "observed_sum": 220
+      },
+      "input_tokens_per_accepted": 220.0,
+      "model": null,
+      "output_tokens": {
+        "missing": 0,
+        "observed_sum": 30
+      },
+      "profile": "c10917d10d445c7a233ea53815c249419a133915d2191865f0ce44f20dadcaf9",
+      "reasoning_output_tokens": {
+        "missing": 0,
+        "observed_sum": 10
+      },
+      "report_chars": {
+        "missing": 0,
+        "observed_sum": 43
+      },
+      "report_words": {
+        "missing": 0,
+        "observed_sum": 8
+      },
+      "retries": 1,
+      "retrieved": {
+        "cumulative_bytes": 30,
+        "events": 3,
+        "missing_attempts": 0,
+        "overlap_bytes": 15,
+        "repeat_fetches": 1,
+        "unique_bytes": 15
+      },
+      "reviews": {
+        "missing": 0,
+        "observed_sum": 1
+      },
+      "scope": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "task_class": "routine",
+      "tasks": 1,
+      "total_tokens_per_accepted": 250.0,
+      "uncached_input_tokens": {
+        "missing": 0,
+        "observed_sum": 60
+      },
+      "uncached_input_tokens_per_accepted": 60.0,
+      "uncached_plus_output_per_accepted": 90.0,
+      "unresolved_references": 0
+    }
+  ],
+  "version": 1
+}

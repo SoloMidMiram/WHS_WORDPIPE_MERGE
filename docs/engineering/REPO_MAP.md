@@ -102,6 +102,8 @@ Review completion, by itself, does not trigger a second review.
 
 ### Engineering measurement
 
+Local opt-in collector, receipt semantics and synthetic replay: [Engineering Context Meter v1](CONTEXT_METER_V1.md).
+
 Keep one usage receipt per bounded task. Record task class, revisions, verdict,
 attempts and reviews, token telemetry source, cached and uncached input, output,
 reasoning, model calls, repeated retrievals, avoidable iterations and broad scans. Count repeated

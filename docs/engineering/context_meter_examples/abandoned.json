@@ -1,0 +1,58 @@
+{
+  "attempts": [
+    {
+      "avoidable_iterations": 1,
+      "broad_scans": 0,
+      "coverage": {
+        "attached": false,
+        "retrieved": false
+      },
+      "events": null,
+      "failure": "timeout",
+      "outcome": "abandoned",
+      "reviews": 1,
+      "usage": null
+    }
+  ],
+  "base": "e253374f57e4ec1e82b846fc60f44fcf869b43a2",
+  "cache": null,
+  "model": null,
+  "profile": "c10917d10d445c7a233ea53815c249419a133915d2191865f0ce44f20dadcaf9",
+  "report_chars": null,
+  "report_words": null,
+  "revision": "e253374f57e4ec1e82b846fc60f44fcf869b43a2",
+  "safeguards": {
+    "acceptance": [
+      "unknown",
+      "unknown"
+    ],
+    "correctness": [
+      "yes",
+      "pass"
+    ],
+    "preservation": [
+      "yes",
+      "pass"
+    ],
+    "provenance": [
+      "yes",
+      "pass"
+    ],
+    "regression": [
+      "yes",
+      "pass"
+    ],
+    "security": [
+      "yes",
+      "pass"
+    ]
+  },
+  "scope": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "task_class": "routine",
+  "task_id": "22222222222222222222222222222222",
+  "unresolved": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "verdict": "abandoned",
+  "version": 1
+}

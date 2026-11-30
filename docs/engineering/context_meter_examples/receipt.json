@@ -1,0 +1,111 @@
+{
+  "attempts": [
+    {
+      "avoidable_iterations": 1,
+      "broad_scans": 0,
+      "coverage": {
+        "attached": false,
+        "retrieved": true
+      },
+      "events": [
+        {
+          "decision": 1,
+          "end": 10,
+          "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
+          "origin": "retrieved",
+          "start": 0,
+          "utility": "necessary"
+        },
+        {
+          "decision": 1,
+          "end": 15,
+          "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
+          "origin": "retrieved",
+          "start": 5,
+          "utility": "necessary"
+        }
+      ],
+      "failure": "review",
+      "outcome": "failed",
+      "reviews": 1,
+      "usage": {
+        "boundary": null,
+        "cached_input_tokens": 80,
+        "calls": 1,
+        "input_tokens": 100,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 5,
+        "source": "aggregate"
+      }
+    },
+    {
+      "avoidable_iterations": 0,
+      "broad_scans": 0,
+      "coverage": {
+        "attached": false,
+        "retrieved": true
+      },
+      "events": [
+        {
+          "decision": 1,
+          "end": 10,
+          "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
+          "origin": "retrieved",
+          "start": 0,
+          "utility": "necessary"
+        }
+      ],
+      "failure": null,
+      "outcome": "accepted",
+      "reviews": 0,
+      "usage": {
+        "boundary": null,
+        "cached_input_tokens": 80,
+        "calls": 1,
+        "input_tokens": 120,
+        "output_tokens": 15,
+        "reasoning_output_tokens": 5,
+        "source": "aggregate"
+      }
+    }
+  ],
+  "base": "e253374f57e4ec1e82b846fc60f44fcf869b43a2",
+  "cache": null,
+  "model": null,
+  "profile": "c10917d10d445c7a233ea53815c249419a133915d2191865f0ce44f20dadcaf9",
+  "report_chars": 43,
+  "report_words": 8,
+  "revision": "e253374f57e4ec1e82b846fc60f44fcf869b43a2",
+  "safeguards": {
+    "acceptance": [
+      "yes",
+      "pass"
+    ],
+    "correctness": [
+      "yes",
+      "pass"
+    ],
+    "preservation": [
+      "yes",
+      "pass"
+    ],
+    "provenance": [
+      "yes",
+      "pass"
+    ],
+    "regression": [
+      "yes",
+      "pass"
+    ],
+    "security": [
+      "yes",
+      "pass"
+    ]
+  },
+  "scope": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "task_class": "routine",
+  "task_id": "11111111111111111111111111111111",
+  "unresolved": [],
+  "verdict": "accepted",
+  "version": 1
+}
