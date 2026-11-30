@@ -37,6 +37,7 @@ if __name__ == "__main__" and "WORDPIPE_ORIGIN_QUALIFICATION" in os.environ:
 
     run_path(str(_REPO_ROOT_FOR_IMPORT / "pipeline" / "_import_origin.py"))["require_driver"](
         __file__, "wordpipe.execution", "wordpipe.markdown_contract",
+        "wordpipe.chronicle.source_context",
     )
 
 # Ensure repo root is importable when invoked as a script.
@@ -988,7 +989,7 @@ def _sorted_key_records(keys: set[tuple[str, str]]) -> list[dict[str, str]]:
     ]
 
 
-def verified_source_manifest(coverage, events, correlation):
+def verified_source_manifest(coverage, events, correlation, *, include_context=False):
     """Build original-source coverage from verified report event mappings."""
     from collections import Counter
     from html import escape
@@ -1012,14 +1013,160 @@ def verified_source_manifest(coverage, events, correlation):
     contributions = {name: set() for name in expected}
     for event in events:
         contributions[event["source_file"]].add(event["report_event_id"])
-    sources = [
-        {"name": escape(name).replace("|", "&#124;"), "event_count": len(ids),
-         "status": "active" if ids else "no events"}
-        for name, ids in sorted(contributions.items(), key=lambda item: (-len(item[1]), item[0]))
-    ]
+    sources = []
+    for name, ids in sorted(contributions.items(), key=lambda item: (-len(item[1]), item[0])):
+        display_name = escape(name).replace("|", "&#124;")
+        row = {"name": display_name, "event_count": len(ids), "status": "active" if ids else "no events"}
+        if include_context:
+            # Markdown metacharacters must render as filename text, including in tables.
+            row["context_name"] = "".join(
+                f"&#{ord(char)};" if char in r"[]()!\*_`~%/" or ord(char) < 32 else escape(char)
+                for char in name
+            ).replace("|", "&#124;")
+            row["source_file"] = name
+        sources.append(row)
     active = sum(bool(ids) for ids in contributions.values())
     return {"sources": sources, "total_events": len(reports), "sources_with_events": active,
             "sources_without_events": len(sources) - active}
+
+
+def _structural_context_accounting(lineage, coverage, heading_levels):
+    from wordpipe.chronicle.markdown_sections import parser_provenance
+    from wordpipe.chronicle.source_context import ContextUnavailable
+
+    if (
+        lineage.get("$schema") != STRUCTURAL_LINEAGE_SCHEMA
+        or lineage.get("markdown_mode") != STRUCTURAL_MODE
+        or json.dumps(lineage.get("parser_provenance"), sort_keys=True)
+        != json.dumps(parser_provenance(heading_levels), sort_keys=True)
+    ):
+        raise ContextUnavailable("incompatible_parser_provenance")
+    accounting = {row["source_file"]: [] for row in coverage}
+    records = lineage.get("source_accounting")
+    if not isinstance(records, list):
+        raise ContextUnavailable("invalid_source_accounting")
+    for record in records:
+        if not isinstance(record, dict) or type(record.get("source_file")) is not str:
+            raise ContextUnavailable("invalid_source_accounting")
+        if record["source_file"] not in accounting:
+            raise ContextUnavailable("invalid_source_accounting")
+        accounting[record["source_file"]].append(record)
+    return accounting
+
+
+def _source_context_locators(run_dir, source_root, coverage, lineage, markdown_mode, heading_levels):
+    from collections import Counter
+    from tools import prepare_generic_markdown_chronicle as adapter
+    from wordpipe.chronicle.source_context import (
+        ContextUnavailable, make_locator, read_source, source_identity,
+    )
+
+    accounting = None
+    if markdown_mode == STRUCTURAL_MODE:
+        try:
+            accounting = _structural_context_accounting(lineage, coverage, heading_levels)
+        except ContextUnavailable as exc:
+            return [], {row["source_file"]: {"status": "unavailable", "reason": str(exc)} for row in coverage}
+
+    identities = {}
+    statuses = {}
+    for row in coverage:
+        name = row["source_file"]
+        try:
+            identities[name] = source_identity(name)
+        except ContextUnavailable as exc:
+            statuses[name] = {"status": "unavailable", "reason": str(exc)}
+    counts = Counter(identities.values())
+
+    by_source = {row["source_file"]: [] for row in coverage}
+    for event in lineage["events"]:
+        by_source[event["source_file"]].append(event)
+    locators = []
+    for row in coverage:
+        name = row["source_file"]
+        if name in statuses:
+            continue
+        try:
+            if counts[identities[name]] != 1:
+                raise ContextUnavailable("ambiguous_source_identity")
+            source = read_source(source_root, name)
+            staged_name = row["staged_file"]
+            source_identity(staged_name)
+            staged_root = (run_dir / "staged_input").resolve(strict=True)
+            staged = staged_root / staged_name
+            if (
+                staged_root.parent != run_dir.resolve()
+                or staged_root.name != "staged_input"
+                or staged.is_symlink()
+                or staged.resolve(strict=True).parent != staged_root
+                or not staged.is_file()
+            ):
+                raise ContextUnavailable("projection_unavailable")
+            start, end = 0, 0
+            if accounting is None:
+                candidate_count, end = adapter.verify_legacy_snapshot(name, source, staged, by_source[name])
+            else:
+                records = accounting[name]
+                if len(records) != 1:
+                    raise ContextUnavailable("invalid_source_accounting")
+                producer = records[0]
+                if producer.get("source_sha256") != source.sha256:
+                    raise ContextUnavailable("source_digest_mismatch")
+                events, projection, replayed = adapter.parse_structural_snapshot(name, source, heading_levels)
+                if json.dumps(producer, sort_keys=True) != json.dumps(replayed, sort_keys=True):
+                    raise ContextUnavailable("invalid_source_accounting")
+                adapter.verify_staged_projection(name, events, projection, staged, by_source[name])
+                candidate_count = len(replayed["candidates"])
+                preamble = next((span for span in producer["spans"] if span["kind"] == "preamble"), None)
+                if preamble is not None:
+                    start, end = preamble["start_line"] - 1, preamble["end_line"]
+            if candidate_count != row["candidate_count"]:
+                raise ContextUnavailable("candidate_coverage_mismatch")
+            if not any(line.strip() for line in source.lines[start:end]):
+                statuses[name] = {"status": "absent"}
+                continue
+            locator = make_locator(name, markdown_mode, source, start, end)
+        except ContextUnavailable as exc:
+            statuses[name] = {"status": "unavailable", "reason": str(exc)}
+        except (OSError, ValueError):
+            statuses[name] = {"status": "unavailable", "reason": "projection_unavailable"}
+        else:
+            locators.append(locator)
+            statuses[name] = {"status": "verified", "locator": locator}
+    return locators, statuses
+
+
+def publish_generic_source_manifest(run_dir, manifest, metrics, lineage, correlation, markdown_mode, heading_levels):
+    """Publish locators after correlation and before the manifest that links them."""
+    from wordpipe.chronicle.index import load_config, render_template, safe_write
+    from wordpipe.chronicle.source_context import ContextUnavailable, SIDECAR_NAME, serialize_locators
+
+    coverage = metrics.get("source_lineage")
+    context = verified_source_manifest(coverage, lineage["events"], correlation, include_context=True)
+    config = load_config(Path(manifest["index_config"]), strict=True)
+    templates = Path(manifest["_repo_root"]) / config["templates_dir"]
+    appendix = run_dir / "pipeline" / "appendix"
+    locators, statuses = _source_context_locators(
+        run_dir, Path(manifest["input_dir"]), coverage, lineage, markdown_mode, heading_levels,
+    )
+    if locators:
+        try:
+            sidecar = appendix / SIDECAR_NAME
+            serialized = serialize_locators(locators)
+            # Never replace a different sidecar that an existing manifest might reference.
+            if sidecar.exists():
+                if sidecar.is_symlink() or sidecar.read_text(encoding="utf-8") != serialized:
+                    raise ContextUnavailable("sidecar_unavailable")
+            else:
+                safe_write(sidecar, serialized)
+        except (OSError, ValueError):
+            for locator in locators:
+                statuses[locator.source_file] = {"status": "unavailable", "reason": "sidecar_unavailable"}
+    for row in context["sources"]:
+        row["context"] = statuses[row.pop("source_file")]
+    context["source_context_sidecar"] = SIDECAR_NAME
+    safe_write(appendix / "source_manifest.md",
+               render_template("source_manifest.md.j2", context, templates_dir=str(templates)))
 
 
 def correlate_event_provenance(
@@ -1670,15 +1817,10 @@ def run_report(
                 heading_levels=heading_levels,
             )
             if manifest["adapter"]["id"] == GENERIC_MARKDOWN:
-                from wordpipe.chronicle.index import load_config, render_template, safe_write
-
-                context = verified_source_manifest(
-                    validated_prepare_metrics.get("source_lineage"), event_lineage_doc["events"], correlation_doc,
+                publish_generic_source_manifest(
+                    run_dir, manifest, validated_prepare_metrics, event_lineage_doc, correlation_doc,
+                    markdown_mode, heading_levels,
                 )
-                config = load_config(Path(manifest["index_config"]), strict=True)
-                templates = Path(manifest["_repo_root"]) / config["templates_dir"]
-                safe_write(run_dir / "pipeline" / "appendix" / "source_manifest.md",
-                           render_template("source_manifest.md.j2", context, templates_dir=str(templates)))
         except (ProvenanceError, OSError, ValueError) as exc:
             reason = str(exc)
             fail_msg = f"[FAIL] Event provenance correlation failed: {reason}"

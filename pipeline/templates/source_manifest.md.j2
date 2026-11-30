@@ -3,10 +3,10 @@
 > Sources contributing to the chronicle.
 > **Total sources:** {{ sources|length }}
 
-| # | Source Name | Events Contributed | Status |
-|---|-------------|-------------------|--------|
+| # | Source Name | Events Contributed | Status |{% if source_context_sidecar is defined %} Source context |{% endif %}
+|---|-------------|-------------------|--------|{% if source_context_sidecar is defined %}---|{% endif %}
 {% for source in sources -%}
-| {{ loop.index }} | {{ source.name }} | {{ source.event_count }} | {{ source.status }} |
+| {{ loop.index }} | {{ source.context_name | default(source.name) }} | {{ source.event_count }} | {{ source.status }} |{% if source.context is defined %}{% if source.context.status == "verified" %} [Source context](#{{ source.context.locator.selector }}) |{% elif source.context.status == "unavailable" %} Unavailable ({{ source.context.reason }}) |{% else %} None |{% endif %}{% endif %}
 {% endfor %}
 
 ## Source Coverage Summary
@@ -14,3 +14,26 @@
 - **Total events in merged chronicle:** {{ total_events }}
 - **Sources with events:** {{ sources_with_events }}
 - **Sources with no events extracted:** {{ sources_without_events }}
+{% if source_context_sidecar is defined %}
+{% set located = sources | selectattr("context.locator", "defined") | list %}
+{% if located %}
+## Source context
+
+Verify a selector from [source-context.json]({{ source_context_sidecar }}) with an explicitly authorized local source root.
+
+    python -m wordpipe.chronicle.source_context source-context.json SELECTOR --source-root ROOT
+
+{% for source in located %}
+{% set locator = source.context.locator %}
+<a id="{{ locator.selector }}"></a>
+
+- Source: <code>{{ source.context_name }}</code>
+- Selector: <code>{{ locator.selector }}</code>
+- Lines (inclusive): {{ locator.start_line }}–{{ locator.end_line }}
+- Bytes (half-open): [{{ locator.start_byte }}, {{ locator.end_byte }})
+- SHA-256: <code>{{ locator.source_sha256 }}</code>
+- Verified ({{ locator.mode }}): {% if locator.mode == "structural-v1" %}structural producer accounting verified against source bytes{% else %}report-time source snapshot; legacy producer bytes unverified{% endif %}
+
+{% endfor %}
+{% endif %}
+{% endif %}

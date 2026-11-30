@@ -69,13 +69,14 @@ def first_valid_ordering_date(text: str) -> str | None:
     return None
 
 
+def legacy_heading_matches(text: str, heading_levels: Iterable[int] = (2,)) -> list[re.Match]:
+    levels = {int(level) for level in heading_levels}
+    return [match for match in SECTION_HEADING_RE.finditer(text) if len(match.group("marks")) in levels]
+
+
 def split_sections(text: str, heading_levels: Iterable[int]) -> list[tuple[str, str]]:
     """Split markdown into non-empty sections for selected heading levels."""
-    levels = {int(level) for level in heading_levels}
-    matches = [
-        m for m in SECTION_HEADING_RE.finditer(text)
-        if len(m.group("marks")) in levels
-    ]
+    matches = legacy_heading_matches(text, heading_levels)
     sections: list[tuple[str, str]] = []
     for index, match in enumerate(matches):
         start = match.end()
@@ -114,13 +115,12 @@ def parse_file(
     sections advance ``candidate_ordinal`` but are omitted from emit/lineage.
     """
     text = path.read_text(encoding="utf-8")
+    return _parse_legacy_sections(path.name, text, legacy_heading_matches(text, heading_levels))
+
+
+def _parse_legacy_sections(name: str, text: str, matches: list[re.Match]):
     fallback_date = first_date(text)
-    levels = {int(level) for level in heading_levels}
-    matches = [
-        m for m in SECTION_HEADING_RE.finditer(text)
-        if len(m.group("marks")) in levels
-    ]
-    prefix = source_label(path.name)
+    prefix = source_label(name)
 
     events: list[ChronicleEvent] = []
     lineage: list[dict[str, object]] = []
@@ -140,7 +140,7 @@ def parse_file(
         events.append(ChronicleEvent(date=event_date, title=trimmed, body=body))
         lineage.append({
             "locator_kind": "markdown_section",
-            "source_file": path.name,
+            "source_file": name,
             "candidate_ordinal": candidate_ordinal,
             "heading_level": len(match.group("marks")),
             "original_heading_text": title.strip(),
@@ -154,15 +154,20 @@ def parse_file(
 
 
 def parse_structural_file(path: Path, heading_levels: tuple[int, ...] = (2,)):
-    from wordpipe.chronicle.markdown_sections import SourceLines, section_boundaries
+    from wordpipe.chronicle.markdown_sections import SourceLines
 
-    source = SourceLines.from_bytes(path.read_bytes())
+    return parse_structural_snapshot(path.name, SourceLines.from_bytes(path.read_bytes()), heading_levels)
+
+
+def parse_structural_snapshot(name, source, heading_levels):
+    from wordpipe.chronicle.markdown_sections import section_boundaries
+
     frontmatter_end, diagnostic, headings, fences = section_boundaries(source, heading_levels)
     spans = []
     candidates = []
     events = []
     lineage = []
-    prefix = source_label(path.name)
+    prefix = source_label(name)
 
     def record_span(kind, start, end):
         if end > start:
@@ -197,13 +202,13 @@ def parse_structural_file(path: Path, heading_levels: tuple[int, ...] = (2,)):
         lineage.append({
             **candidate,
             "locator_kind": "markdown_section",
-            "source_file": path.name,
+            "source_file": name,
             "title": event_title,
             "start_line": start + 1,
             "source_sha256": source.sha256,
         })
     return events, lineage, {
-        "source_file": path.name,
+        "source_file": name,
         "source_sha256": source.sha256,
         "byte_count": source.offsets[-1],
         "line_count": len(source.lines),
@@ -228,6 +233,25 @@ def render_staged_markdown(source_title: str, events: list[ChronicleEvent]) -> s
         lines.append(f"- **{event.date} - {event.title}:** {body}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
+
+
+def verify_staged_projection(name, events, projected_lineage, staged_path, lineage):
+    """Check the adapter's staged text and raw lineage fields against run evidence."""
+    expected = render_staged_markdown(source_label(name) or Path(name).stem, events)
+    if staged_path.read_text(encoding="utf-8") != expected or len(projected_lineage) != len(lineage):
+        raise ValueError("staged output does not replay from the snapshot")
+    for projected, actual in zip(projected_lineage, lineage, strict=True):
+        if any(actual.get(key) != value for key, value in projected.items()):
+            raise ValueError("lineage does not replay from the snapshot")
+
+
+def verify_legacy_snapshot(name, source, staged_path, lineage):
+    """Replay the legacy projection from normalized text in the verified buffer."""
+    matches = legacy_heading_matches(source.text)
+    events, projected, count = _parse_legacy_sections(name, source.text, matches)
+    verify_staged_projection(name, events, projected, staged_path, lineage)
+    preamble_end = source.text.count("\n", 0, matches[0].start()) if matches else len(source.lines)
+    return count, preamble_end
 
 
 def escape_nested_event_bullets(body: str) -> str:
@@ -464,7 +488,7 @@ def summarize_run(
         "- `pipeline/chronicle_tagged.md`",
         "- `pipeline/appendix/event_index.md`",
         "- `pipeline/appendix/theme_index.md`",
-        "- `pipeline/appendix/source_manifest.md`",
+        "- [Source Manifest](pipeline/appendix/source_manifest.md)",
         "- `pipeline/appendix/link_registry.md`",
         "- `prepare_metrics.json`",
         "- `performance.txt`",
