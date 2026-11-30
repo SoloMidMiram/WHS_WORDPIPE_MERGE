@@ -28,7 +28,7 @@
     ],
     "correctness": [
       "yes",
-      "pass"
+      "fail"
     ],
     "preservation": [
       "yes",
@@ -40,11 +40,11 @@
     ],
     "regression": [
       "yes",
-      "pass"
+      "unknown"
     ],
     "security": [
-      "yes",
-      "pass"
+      "no",
+      "inapplicable"
     ]
   },
   "scope": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -54,5 +54,5 @@
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   ],
   "verdict": "abandoned",
-  "version": 1
+  "version": 2
 }

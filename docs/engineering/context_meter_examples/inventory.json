@@ -1,4 +1,22 @@
 {
+  "checkout": {
+    "entries": {
+      "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127": {
+        "committed": {
+          "bytes": 44,
+          "sha256": "d3e1d5261a7c23c8058a549a8b7b7ec81a4f8d8fce597c7fd4f56daa6443a5a4",
+          "utf8_words": 7
+        },
+        "comparison": "same_bytes",
+        "working_tree": {
+          "bytes": 44,
+          "sha256": "d3e1d5261a7c23c8058a549a8b7b7ec81a4f8d8fce597c7fd4f56daa6443a5a4",
+          "utf8_words": 7
+        }
+      }
+    },
+    "revision": "4026376dcf824fa3bedb9c53c12e7d9fd352b753"
+  },
   "entries": {
     "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127": {
       "bytes": 44,

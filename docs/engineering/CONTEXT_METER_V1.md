@@ -15,19 +15,22 @@ python tools/context_meter.py --store $store record "$ex/receipt.json"
 python tools/context_meter.py --store $store report
 ```
 
-Compare the first command's JSON value with [inventory.json](context_meter_examples/inventory.json).
-The last command writes [report.json](context_meter_examples/report.json) and [report.txt](context_meter_examples/report.txt).
-[receipt.json](context_meter_examples/receipt.json) contains one retry and three retrievals.
-To exercise incomplete coverage, append [abandoned.json](context_meter_examples/abandoned.json) and rerun report.
+Compare the first command's JSON value with [inventory.json](context_meter_examples/inventory.json),
+using your checkout's HEAD for `checkout.revision`.
+The last command writes the detailed [report.json](context_meter_examples/report.json) and the short cohort index [report.txt](context_meter_examples/report.txt).
+[receipt.json](context_meter_examples/receipt.json) contains one retry, one attachment and three explicit retrievals.
+Append [abandoned.json](context_meter_examples/abandoned.json) and rerun report to exercise incomplete coverage and differing safeguard outcomes.
 Every identifier and usage value in these examples belongs to the synthetic fixture.
 
 ## Inventory and evidence
 
-Explicitly select guidance files inside the meter checkout. Inventory reads file bytes, including line endings. Each entry binds the SHA-256 of its repository-relative UTF-8 POSIX path to byte length and content SHA-256. The profile ID hashes canonical UTF-8 JSON with sorted keys, compact separators and a final LF. Record revision and base separately as full Git object IDs. Changed files require a new inventory. A profile may contain local modifications. Record their provenance with the retained originals. Availability alone supplies no evidence of an attachment or read.
+Explicitly select existing guidance files inside the meter checkout. Inventory resolves Git HEAD once and compares each selected working-tree file with the regular-file blob at that path in the pinned commit. It reports byte lengths, SHA-256 digests and word counts from strict UTF-8 decoding and Unicode whitespace splitting. Invalid UTF-8 gives a null word count. Exact bytes include line endings, so checkout conversion can yield `different_bytes`. The index is outside the comparison. Uncommitted additions report `absent_at_head`, and a committed non-regular entry reports `non_regular_at_head`. Both have null committed metrics. The comparison covers selected existing files and assumes the working tree is stable during the read.
+
+Each persisted profile entry binds the SHA-256 of its repository-relative UTF-8 POSIX path to byte length and content SHA-256. The profile ID still hashes canonical v1 profile JSON with sorted keys, compact separators and a final LF. Checkout comparison metadata is emitted with inventory output and can be retained externally. Its revision and word counts are outside the profile digest. Identical selected locators and bytes retain the same profile across revisions. Reinventory after changing selected bytes. Record task revision and base separately as full Git object IDs. Availability alone supplies no evidence of an attachment or read.
 
 ## Task receipt
 
-The two example receipts specify the complete field shape. The CLI rejects extra fields, duplicate keys and invalid values. Use a random 32-hex task identifier. Use the SHA-256 of the agreed acceptance rubric for scope. Preserve revision-bound failure evidence separately and place its SHA-256 references in unresolved. The task owner supplies task class (routine, evidence, merge), model (listed public ID, hash of another known model ID, or null), and observed cache condition. Mixed-model tasks can use a digest of their ordered model manifest.
+The two example receipts specify the complete v2 field shape. The CLI rejects extra fields, duplicate keys and invalid values. Existing v1 receipts and persisted profiles remain readable without migration. V1 retrieval events contribute unknown provenance, with their original origins, utility and coverage intact. Stored shards keep their submitted schema, and both receipt versions can contribute to the same cohort. Regenerate derived reports as JSON v2. Use a random 32-hex task identifier. Use the SHA-256 of the agreed acceptance rubric for scope. Preserve revision-bound failure evidence separately and place its SHA-256 references in unresolved. The task owner supplies task class (routine, evidence, merge), model (listed public ID, hash of another known model ID, or null), and observed cache condition. Mixed-model tasks can use a digest of their ordered model manifest.
 
 Close once after the final review, failure or abandonment. Each ordered attempt records its outcome, a bounded failure category where applicable, review turns, broad scans extending beyond selected guidance, and iterations adjudicated avoidable. Count each retry as a new attempt. Allocate a review to the attempt it reviewed. Include all its exposure and usage exactly once. Treat missing observations as null. Accepted closure requires every applicable safeguard to pass and applicability to be resolved. Keep correctness, provenance, security, preservation, regression and acceptance assessments individually. An accepted task may retain outstanding evidence outside its acceptance scope. The receipt records the owner's verdict and evidence references. Independent review determines whether the verdict and scope are justified.
 
@@ -35,8 +38,10 @@ Store one immutable single-line UTF-8 JSONL shard per closed task. A second subm
 
 ## Counting and missing coverage
 
-- Use half-open byte intervals within a profile entry. Each event records the decision number, observed origin (attached or explicitly retrieved), and separately adjudicated utility (necessary, avoidable or unknown). No content enters the receipt. Mark completeness independently for each origin and attempt. An empty complete observation contributes zero. An unknown observation contributes no invented events.
-- Within each task and origin, sum lengths for cumulative exposure and union intervals by locator for unique coverage. Their difference measures overlapping bytes. Count an exact repeat when the locator, interval and decision match an earlier event, including an earlier attempt. A partial overlap can increase overlap bytes without increasing the repeat-fetch count. Sum task-level results within the cohort. Incomplete event lists give observed coverage only.
+- Use half-open byte intervals within a profile entry. Each event records the decision number, retrieval origin (`attached` or `retrieved`), independently adjudicated utility (`necessary`, `avoidable` or `unknown`) and observation provenance. Use `instrumented` for direct measurement, `human_record` for human records, `agent_self_report` for agent reports, `retrospective_inference` for reconstructed observations, and `unknown` when the origin of the observation is unavailable. These labels describe retrieval-event evidence and rely on the caller's classification. Usage retains its separate aggregate or Codex-delta source field.
+- Within each task and retrieval origin, sum lengths for cumulative exposure and union intervals by locator for unique coverage. Their difference measures overlapping bytes. Count an exact repeat when the locator, interval and decision match an earlier event, including an earlier attempt. A partial overlap can increase overlap bytes without increasing the repeat-fetch count. Utility comes from the supplied assessment, including for repeats. Sum the task-level results within the cohort and report event counts and cumulative bytes by utility and by provenance for each origin.
+- The JSON report includes every selected source under its opaque profile locator, with available bytes per task and the same observed measures by retrieval origin. Mark completeness independently for each origin and attempt. For a source, counts are observed when events identify it or an attempt has complete coverage for that origin. A complete attempt without events for that source contributes zero. Missing attempts for an origin carry through to every source because incomplete observations can omit any source. Entirely unobserved measures are null. Totals with missing attempts describe observed coverage only. Keep profile locators local if their paths can be guessed.
+- For each safeguard, applicability counts cover applicable, inapplicable and unknown applicability. Compliance counts cover completed, missed and unknown compliance, with inapplicable safeguards excluded. Unknown applicability also contributes to unknown compliance. The compliance rate divides completed by the explicit `known_outcomes` count (completed plus missed). A zero denominator gives null.
 - Group by task class, rubric digest, guidance profile, model and cache condition. Include failed and abandoned tasks and every attempt. Each numeric metric reports its observed sum and missing count. An entirely unobserved value is null. A per-acceptance ratio needs a positive accepted count and complete coverage of its numerator. Report total input, cached input, uncached input, output and reasoning separately. Total equals input plus output. Reasoning is a detail within output. There is no second addition for reasoning or tool text.
 - Measure report characters as Unicode code points and words by whitespace splitting on the final report. Store counts only. The collector cannot verify a self-reported measurement against private content. Historical usage from PR #37 is reference material. Baseline and trial comparisons require matched workloads and reviewed safeguard coverage.
 
@@ -52,7 +57,7 @@ Keep only numeric counters, the source enum and hashes of the completed turn IDs
 
 Phase 0 inspected checkout e1974119693e433bc7cbbff387904aa8f2883a03. The proposed local AGENTS.md and context skill retain preservation checks, route architecture decisions to the architecture contract and make several retrievals conditional. They remove the universal capsule instruction and reduce mandatory Roadmap updates. The pinned main map calls for a revision-bound operational capsule. The examples test meter behavior and provide no matched evidence of guidance equivalence. Baseline registration and the 10 routine, 5 evidence and 3 merge tasks await meter acceptance.
 
-## Local validation, 2026-11-30
+## Initial v1 validation, 2026-11-30
 
 On Windows with Python 3.11.4, the focused suite passed 27 tests. Run
 `python -m pytest tests/test_context_meter.py -q` with
@@ -62,7 +67,7 @@ The root layout, input catalog, architecture, documentation links and security
 checks listed in the repository map passed. Architecture examined 390 static
 import edges. The security scan reported zero findings.
 
-Five fresh-process replays of the 44-byte fixture produced the following
+Before the acceptance corrections, five fresh-process replays of the 44-byte fixture produced the following
 end-to-end elapsed times in milliseconds. Each replay used a fresh temporary
 external store. Python startup is included in every command. OS cache state
 was uncontrolled. Run `python docs/engineering/context_meter_examples/overhead.py`

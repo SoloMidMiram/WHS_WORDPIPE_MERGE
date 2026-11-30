@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -16,6 +17,9 @@ OUTCOMES = ("accepted", "failed", "abandoned")
 MODELS = ("gpt-5", "gpt-5-codex", "gpt-5.1-codex", "gpt-5.2", "gpt-6", "gpt-6.2-sol", "gpt-6.2-astra")
 SAFEGUARDS = ("correctness", "provenance", "security", "preservation", "regression", "acceptance")
 ATTEMPT_METRICS = ("reviews", "broad_scans", "avoidable_iterations")
+ORIGINS = ("attached", "retrieved")
+UTILITIES = ("necessary", "avoidable", "unknown")
+PROVENANCES = ("instrumented", "human_record", "agent_self_report", "retrospective_inference", "unknown")
 
 
 class Invalid(ValueError):
@@ -89,16 +93,46 @@ def publish(directory, name, data, immutable=False):
         temp.unlink(missing_ok=True)
 
 
+def git_bytes(*args):
+    result = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True)
+    check(result.returncode == 0, "checkout comparison unavailable")
+    return result.stdout
+
+
+def file_metrics(content):
+    try:
+        words = len(content.decode("utf-8").split())
+    except UnicodeDecodeError:
+        words = None
+    return {"sha256": digest(content), "bytes": len(content), "utf8_words": words}
+
+
 def inventory(files):
+    revision = git_bytes("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    hex_id(revision, 40)
     entries = {}
+    comparisons = {}
     for filename in files:
         path = Path(filename).resolve(strict=True)
         check(path.is_relative_to(ROOT) and path.is_file(), "select repository guidance")
-        locator = digest(path.relative_to(ROOT).as_posix().encode())
+        relative = path.relative_to(ROOT).as_posix()
+        locator = digest(relative.encode())
         check(locator not in entries, "duplicate guidance")
         content = path.read_bytes()
-        entries[locator] = {"sha256": digest(content), "bytes": len(content)}
-    return {"version": 1, "entries": entries}
+        working = file_metrics(content)
+        entries[locator] = {key: working[key] for key in ("sha256", "bytes")}
+        committed = None
+        tree = git_bytes("ls-tree", "-z", revision, "--", f":(literal){relative}")
+        comparison = "absent_at_head"
+        if tree:
+            mode, kind, object_id = tree.split(b"\t", 1)[0].split()
+            comparison = "non_regular_at_head"
+            if kind == b"blob" and mode in (b"100644", b"100755"):
+                committed = file_metrics(git_bytes("cat-file", "blob", object_id.decode("ascii")))
+                comparison = "same_bytes" if working["sha256"] == committed["sha256"] else "different_bytes"
+        comparisons[locator] = dict(working_tree=working, committed=committed, comparison=comparison)
+    profile = {"version": 1, "entries": entries}
+    return profile, {"revision": revision, "entries": comparisons}
 
 
 def token_counts(value, partial=False):
@@ -178,7 +212,8 @@ def telemetry(path, start, end):
 
 def validate(receipt, profile):
     keys(receipt, "version task_id task_class revision base profile scope model cache verdict safeguards attempts unresolved report_words report_chars")
-    check(type(receipt["version"]) is int and receipt["version"] == 1, "unsupported receipt")
+    version = receipt["version"]
+    check(type(version) is int and version in (1, 2), "unsupported receipt")
     for field, size in (("task_id", 32), ("scope", 64), ("revision", 40), ("base", 40), ("profile", 64)):
         hex_id(receipt[field], size)
     check(receipt["profile"] == digest(encoded(profile)), "profile digest mismatch")
@@ -222,7 +257,7 @@ def validate(receipt, profile):
             if usage["calls"] is not None:
                 number(usage["calls"])
             token_counts({key: usage[key] for key in COUNTERS}, partial=usage["source"] == "aggregate")
-        keys(attempt["coverage"], "attached retrieved")
+        keys(attempt["coverage"], " ".join(ORIGINS))
         check(all(type(v) is bool for v in attempt["coverage"].values()), "invalid coverage flags")
         events = attempt["events"]
         if events is None:
@@ -230,13 +265,14 @@ def validate(receipt, profile):
             continue
         check(isinstance(events, list), "invalid events")
         for event in events:
-            keys(event, "locator start end decision origin utility")
+            fields = "locator start end decision origin utility"
+            keys(event, fields if version == 1 else fields + " provenance")
             hex_id(event["locator"], 64)
             entry = profile["entries"][event["locator"]]
             check(number(event["start"]) < number(event["end"]) <= entry["bytes"], "invalid byte interval")
             number(event["decision"])
-            check(event["origin"] in ("attached", "retrieved") and
-                  event["utility"] in ("necessary", "avoidable", "unknown"), "invalid retrieval")
+            check(event["origin"] in ORIGINS and event["utility"] in UTILITIES, "invalid retrieval")
+            check(event.get("provenance", "unknown") in PROVENANCES, "invalid observation provenance")
     check(receipt["verdict"] == attempts[-1]["outcome"], "terminal verdict mismatch")
 
 
@@ -260,7 +296,59 @@ def coverage(events):
                 repeat_fetches=repeated)
 
 
-def summary(rows):
+def retrieval_summary(task_events, missing):
+    measured = [coverage(events) for events in task_events]
+    result = {key: sum(m[key] for m in measured) if measured else None for key in coverage([])}
+    result["missing_attempts"] = missing
+    for field, choices in (("utility", UTILITIES), ("provenance", PROVENANCES)):
+        breakdown = {choice: dict(events=0, cumulative_bytes=0) for choice in choices}
+        for events in task_events:
+            for event in events:
+                counts = breakdown[event.get(field, "unknown")]
+                counts["events"] += 1
+                counts["cumulative_bytes"] += event["end"] - event["start"]
+        result[field] = breakdown if measured else {
+            choice: dict(events=None, cumulative_bytes=None) for choice in choices
+        }
+    return result
+
+
+def retrieval_by_origin(rows, origin, sources):
+    measured = []
+    source_events = {locator: [] for locator in sources}
+    missing = 0
+    for row in rows:
+        attempts = row["attempts"]
+        incomplete = sum(not a["coverage"][origin] for a in attempts)
+        missing += incomplete
+        events = [event for a in attempts for event in (a["events"] or []) if event["origin"] == origin]
+        if events or incomplete < len(attempts):
+            measured.append(events)
+        by_source = {}
+        for event in events:
+            by_source.setdefault(event["locator"], []).append(event)
+        for locator in sources:
+            if locator in by_source or incomplete < len(attempts):
+                source_events[locator].append(by_source.get(locator, []))
+    for locator, events in source_events.items():
+        sources[locator][origin] = retrieval_summary(events, missing)
+    return retrieval_summary(measured, missing)
+
+
+def safeguard_summary(rows, category):
+    pairs = [row["safeguards"][category] for row in rows]
+    completed = pairs.count(["yes", "pass"])
+    missed = pairs.count(["yes", "fail"])
+    known = completed + missed
+    return dict(applicable=completed + missed + pairs.count(["yes", "unknown"]),
+                not_applicable=pairs.count(["no", "inapplicable"]),
+                unknown_applicability=pairs.count(["unknown", "unknown"]),
+                completed=completed, missed=missed,
+                unknown_compliance=sum(compliance == "unknown" for _, compliance in pairs),
+                known_outcomes=known, compliance_rate=completed / known if known else None)
+
+
+def summary(rows, entries):
     attempts = [a for r in rows for a in r["attempts"]]
     accepted = sum(r["verdict"] == "accepted" for r in rows)
     result = dict(tasks=len(rows), accepted=accepted, attempts=len(attempts), retries=len(attempts)-len(rows),
@@ -289,17 +377,11 @@ def summary(rows):
         if a["failure"]:
             key = a["failure"]
             result["failure_counts"][key] = result["failure_counts"].get(key, 0)+1
-    for origin in ("attached", "retrieved"):
-        measured = []
-        missing = 0
-        for r in rows:
-            known = [a["events"] or [] for a in r["attempts"] if a["coverage"][origin] or
-                     any(e["origin"] == origin for e in (a["events"] or []))]
-            missing += sum(not a["coverage"][origin] for a in r["attempts"])
-            if known:
-                measured.append(coverage([e for events in known for e in events if e["origin"] == origin]))
-        result[origin] = {key: sum(m[key] for m in measured) if measured else None for key in coverage([])}
-        result[origin]["missing_attempts"] = missing
+    result["safeguards"] = {category: safeguard_summary(rows, category) for category in SAFEGUARDS}
+    sources = {locator: {"available_bytes_per_task": entry["bytes"]} for locator, entry in entries.items()}
+    for origin in ORIGINS:
+        result[origin] = retrieval_by_origin(rows, origin, sources)
+    result["sources"] = sources
     for field in ("input_tokens", "uncached_input_tokens"):
         result[field+"_per_accepted"] = (result[field]["observed_sum"]/accepted
                                         if accepted and not result[field]["missing"] else None)
@@ -332,10 +414,10 @@ def run(args):
 
 def operate(args, directory):
     if args.command == "inventory":
-        profile = inventory(args.files)
+        profile, checkout = inventory(args.files)
         identity = digest(encoded(profile))
         publish(directory, "profile-"+identity+".json", encoded(profile))
-        return {"profile": identity, **profile}
+        return {"profile": identity, **profile, "checkout": checkout}
     def profile_for(row):
         identity = row["profile"]
         hex_id(identity, 64)
@@ -388,7 +470,7 @@ def operate(args, directory):
         report = dict(zip(("task_class", "scope", "profile", "model", "cache"), group))
         profile = profile_for(rows[0])
         report["available_bytes"] = sum(e["bytes"] for e in profile["entries"].values())
-        report.update(summary(rows))
+        report.update(summary(rows, profile["entries"]))
         reports.append(report)
         report["unresolved_references"] = sum(len(r["unresolved"]) for r in rows)
         ratio = report["total_tokens_per_accepted"]
@@ -396,7 +478,7 @@ def operate(args, directory):
                      f"tokens/accepted {ratio if ratio is not None else 'unavailable'}, "
                      f"missing usage attempts {report['input_tokens']['missing']}, "
                      f"open evidence references {report['unresolved_references']}")
-    data = {"version": 1, "groups": reports}
+    data = {"version": 2, "groups": reports}
     publish(directory, "report.json", encoded(data))
     publish(directory, "report.txt", ("\n".join(lines or ["No closed tasks."])+"\n").encode())
     return data

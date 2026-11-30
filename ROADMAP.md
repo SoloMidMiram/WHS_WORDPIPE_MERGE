@@ -35,6 +35,26 @@ See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASE
 
 ## Active narrative roadmap — newest first
 
+### 2026-11-30 — Engineering context meter acceptance corrections
+
+[Draft PR #45](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/45)
+continues on `codex/context-meter-v1` after the independent REVISE at
+`4026376dcf824fa3bedb9c53c12e7d9fd352b753`, base
+`e253374f57e4ec1e82b846fc60f44fcf869b43a2`. The correction adds safeguard
+denominators and preserves unknowns, reports retrieval utility and observation
+provenance by origin and opaque source, and compares selected working bytes
+against pinned HEAD with UTF-8 word counts. The profile digest and v1 receipt
+reader are preserved. The [measurement contract](docs/engineering/CONTEXT_METER_V1.md)
+describes the v2 report and synthetic replay. The repository map was checked.
+Its routes and ownership are unchanged.
+
+Local focused validation passed 32 tests and all five governance checks
+passed. Both original v1 receipts replayed into the v2 report with the original
+profile. The first full local run encountered Windows subprocess failures.
+Full qualification uses the checkout import path and UTF-8, with fresh hosted
+CI and final independent acceptance required for this candidate. Baseline
+collection and guidance adoption await acceptance.
+
 ### 2026-11-30 — Engineering context meter v1 publication
 
 Branch `codex/context-meter-v1`, no PR at review start. Reviewed implementation

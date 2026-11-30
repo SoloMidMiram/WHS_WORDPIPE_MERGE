@@ -4,7 +4,7 @@
       "avoidable_iterations": 1,
       "broad_scans": 0,
       "coverage": {
-        "attached": false,
+        "attached": true,
         "retrieved": true
       },
       "events": [
@@ -13,6 +13,7 @@
           "end": 10,
           "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
           "origin": "retrieved",
+          "provenance": "instrumented",
           "start": 0,
           "utility": "necessary"
         },
@@ -21,8 +22,18 @@
           "end": 15,
           "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
           "origin": "retrieved",
+          "provenance": "retrospective_inference",
           "start": 5,
-          "utility": "necessary"
+          "utility": "avoidable"
+        },
+        {
+          "decision": 1,
+          "end": 21,
+          "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
+          "origin": "attached",
+          "provenance": "agent_self_report",
+          "start": 15,
+          "utility": "unknown"
         }
       ],
       "failure": "review",
@@ -51,6 +62,7 @@
           "end": 10,
           "locator": "75e0f747958a25ac43a6331b295a36ad62611debdb846d3a34778fdc9cf11127",
           "origin": "retrieved",
+          "provenance": "human_record",
           "start": 0,
           "utility": "necessary"
         }
@@ -107,5 +119,5 @@
   "task_id": "11111111111111111111111111111111",
   "unresolved": [],
   "verdict": "accepted",
-  "version": 1
+  "version": 2
 }
