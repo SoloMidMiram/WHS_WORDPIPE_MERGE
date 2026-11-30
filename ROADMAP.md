@@ -17,12 +17,12 @@ AI qualification belongs to the v0.5 target. Delivery gateway IDs are scoped
 to the matrix. The historical goals and phases below retain their identifiers.
 
 The [three-slot queue](docs/engineering/DELIVERY_PHASES_AND_GATES.md#active-execution-queue)
-covers MD-01 (#15) in slot 1 for qualification and SEC-01 (#17) in slot 3 for audit. Slot 2 now holds [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) for characterization only after CI-01 P1 exit. SAFE-01 is READY pending documented SEC-01 exit and separate admission.
+leaves slot 1 vacant pending separate admission and retains SEC-01 (#17) in slot 3 for audit. Slot 2 holds [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) for characterization only after CI-01 P1 exit. SAFE-01 is READY pending documented SEC-01 exit and separate admission.
 
 | Order | Phase | Current execution |
 |---|---|---|
 | 1 | Context fidelity | **REVISE** [#8](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/8) / [draft #13](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/13). Frozen B2 failed qualification and G1 remains a mandatory v0.2 blocker. B3 is **DEFERRED** pending the [re-entry evidence](docs/engineering/DELIVERY_PHASES_AND_GATES.md#b3-re-entry). |
-| 2 | Document understanding | The bounded opt-in [Markdown implementation #23](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/23) is integrated. [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) stays open in slot 1 and G2 remains **REVISE**. TIME-01 and NLP-01 remain queued. |
+| 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) and NLP-01 remain queued. |
 | 3 | Corpus acceptance | [Flowers #16](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/16) is queued for G3-full. G3-core synthetic evidence remains a distinct v0.2 gate. |
 | 4 | References and ontology | Complete Phase 9c using existing survivor contracts and populate the project ontology before schema expansion. |
 | 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) is admitted for installed-flow and evidence-safe publication characterization, not implementation. |
@@ -31,9 +31,26 @@ covers MD-01 (#15) in slot 1 for qualification and SEC-01 (#17) in slot 3 for au
 
 ### Parallel development avenues
 
-See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (MD-01); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
+See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (slot 1 vacant); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-11-30 — MD-01 formal exit and TIME-01 handoff
+
+Branch `codex/md01-formal-exit`, PR unassigned when prepared. Reviewed main/base
+`4d16fdeb41fcef32e50ecc3a5079f8e6b54ce3f7`, tree
+`7a06c4e4d650d3c018d9cbeb17dcac45b0037ebd`. First-attempt main CI #283
+passed all five jobs. The delta from accepted PR #44 main to PR #45 main
+contains only meter tooling, its tests and examples, and engineering docs.
+MD-01 source, inputs, qualification tests and CI definitions retain the
+accepted Git identities. [Main CI #283](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46486815083)
+
+MD-01 exits within the five-input scope of the [independent acceptance](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15#issuecomment-7284357479).
+Historical legacy producer attestation remains BLOCKED. The canonical contract
+releases slot 1 on integration. [TIME-01 #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46)
+owns the queued T0–T1 proposal and requires separate admission. The work-package
+map and repository navigation were updated. G1/G2 remain REVISE, B3 DEFERRED,
+G5 PENDING, Windows Slice B PROPOSED and v0.2 NO-GO.
 
 ### 2026-11-30 — Engineering context meter acceptance corrections
 
