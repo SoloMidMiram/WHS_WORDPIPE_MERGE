@@ -2,7 +2,7 @@
 
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
-> **Last Updated:** 2026-11-29
+> **Last Updated:** 2026-11-30
 > Dated entries identify their reviewed branch and PR.
 
 ## Current delivery roadmap
@@ -34,6 +34,19 @@ covers MD-01 (#15) in slot 1 for qualification and SEC-01 (#17) in slot 3 for au
 See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (MD-01); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-11-30 — Engineering context meter v1 publication
+
+Branch `codex/context-meter-v1`, no PR at review start. Reviewed implementation
+`8ed2e8494490a721e6ff5898b952b68a4225acca` on authorized main
+`e253374f57e4ec1e82b846fc60f44fcf869b43a2`. The [measurement contract](docs/engineering/CONTEXT_METER_V1.md)
+records 27 focused passes, five governance passes and synthetic overhead.
+The repository map includes the collector route. Scope comprises the offline
+collector, tests, documentation and synthetic examples. The local PowerShell
+integration passed with checkout imports and UTF-8 enabled. Independent review
+and exact published-head CI are the next evidence checkpoints. Baseline collection
+awaits meter acceptance. Guidance equivalence and achieved savings are unmeasured.
+[Maintainer authorization](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/38#issuecomment-7285123142).
 
 ### 2026-11-29 — MD-01 local qualification adjudication and intended-input handoff
 
