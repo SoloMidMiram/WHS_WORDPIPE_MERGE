@@ -5,6 +5,14 @@
 > **Last Updated:** 2026-12-01
 > Dated entries identify their reviewed branch and PR.
 
+## 2026-12-01 — TIME-01 PR #48 qualification reconciliation
+
+Draft branch codex/whs-time01-admission, reviewed head 3707e6e91365cbbbea00a3064a1964c81e050737, tree cecc96e35155901fbe909d2faf3c009f6f1051e0, main base 49748a6a10b096713bc1873db1aaf179912a1721. Review 6135985092 accepts T0–T1 evidence and requires revised integration qualification. It reports 61 focused passes, five governance checks and five successful PR jobs. Push attempt 1 had two successes, one failure and two cancellations.
+
+Original job 142814617327 recorded 521 passed, 9 skipped and one failure in test_direct_chain_ctrl_c_preserves_terminal_cancellation. Readiness expired at 6.0 seconds before Ctrl+C. The reviewer matched the diagnostic payload to PR #43. Cause, cancellation behavior and descendant absence remain undetermined. See CLI-01 comment 7318549930 and the original job. Repository map routes unchanged.
+
+Merge readiness unsuccessful. Preserve this first observation for Context Meter forward enrollment under Profile A. Profile B inactive. Corpus and capability gates unchanged. This Roadmap-only successor requires fresh workflows after separate maintainer authorization. Stop on another failure. Successor CI unverified.
+
 ## Current delivery roadmap
 
 The [delivery phases and acceptance gates](docs/engineering/DELIVERY_PHASES_AND_GATES.md)
