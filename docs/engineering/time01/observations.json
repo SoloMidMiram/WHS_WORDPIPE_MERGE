@@ -1,0 +1,3041 @@
+{
+  "python": "3.11.4",
+  "dependencies": {
+    "python-dateutil": "4.0.0",
+    "six": "1.17.0",
+    "PyYAML": "6.0.4",
+    "markdown-it-py": "4.3.0",
+    "mdurl": "0.1.2",
+    "Jinja2": "3.1.6"
+  },
+  "origins": {
+    "tools.prepare_generic_markdown_chronicle": "tools/prepare_generic_markdown_chronicle.py",
+    "tools.prepare_insurancechatbot_chronicle": "tools/prepare_insurancechatbot_chronicle.py",
+    "tools.run_topic_report": "tools/run_topic_report.py",
+    "wordpipe.chronicle.index": "wordpipe/chronicle/index.py",
+    "wordpipe.chronicle.ingest": "wordpipe/chronicle/ingest.py",
+    "wordpipe.chronicle.merge": "wordpipe/chronicle/merge.py"
+  },
+  "dateutil_parser_origin": "dateutil/parser/__init__.py",
+  "cases": [
+    {
+      "case": "absent",
+      "expression": "",
+      "locators": [
+        {
+          "path": "absent-raw.md",
+          "sha256": "c0537c3821f6854f28a7ee18c52f0732d038618a71751c17bf46239fa1b46d5e",
+          "line": 1
+        },
+        {
+          "path": "absent.md",
+          "sha256": "ae9cbf3abca24c3f11bb946ccd0637b1db86c671e566d70316742ebd000df217",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": null,
+        "error": "ParserError: String does not contain a date: "
+      },
+      "ingest_single": null,
+      "discovered": [],
+      "raw_ingest": {
+        "events": [],
+        "rejections": [
+          {
+            "input_file": "",
+            "line_number": 1,
+            "event_index": 1,
+            "raw_heading": "- **Incident:** Synthetic body",
+            "rejected_body": "Synthetic body",
+            "reason_code": "missing_event_date",
+            "reason": "No ISO date or parseable date found in bold heading"
+          }
+        ],
+        "downstream": null
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "absent.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "absent - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - absent - Incident:** Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "absent-legacy-v1-normalized.md",
+              "sha256": "d1c9ab680b50160a88ed090fa7896163634f15c771e9a32785b63e689f241718"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 28
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "absent.md",
+              "title": "absent - Incident",
+              "start_line": 1,
+              "source_sha256": "ae9cbf3abca24c3f11bb946ccd0637b1db86c671e566d70316742ebd000df217"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - absent - Incident:** Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "absent-structural-v1-normalized.md",
+              "sha256": "d1c9ab680b50160a88ed090fa7896163634f15c771e9a32785b63e689f241718"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "year-only",
+      "expression": "2026",
+      "locators": [
+        {
+          "path": "year-only-raw.md",
+          "sha256": "9771d9d14b1d98245f3cd57edadbc141836c55320ef7df75562a7f88afefe57c",
+          "line": 1
+        },
+        {
+          "path": "year-only.md",
+          "sha256": "706c279084ee46b552b6bbc6893a79e307dd58543fe42b1a438f5e7b237ceca8",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-01-01T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2026-01-01",
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-01-01",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "year-only-normalized.md",
+            "sha256": "f80d3756dfbdad7e055b1a763c8fbdf5c729f00d3893b13bd3e700c5a332178e"
+          },
+          "merge_dates": [
+            "2026-01-01"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-01-01-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-01-01"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-01-01 to 2026-01-01"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-01-01 to 2026-01-01"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "year-only.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "year only - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - year only - Incident:** 2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "year-only-legacy-v1-normalized.md",
+              "sha256": "5f4c005925c24e7e6231d08c54258e4be044131f1d4794332313f543b1807324"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-e8a48d022a500b9c877740fd41edc9e55cdd036cac5f37da64491ad719a966a5"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 32
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "year-only.md",
+              "title": "year only - Incident",
+              "start_line": 1,
+              "source_sha256": "706c279084ee46b552b6bbc6893a79e307dd58543fe42b1a438f5e7b237ceca8"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - year only - Incident:** 2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "year-only-structural-v1-normalized.md",
+              "sha256": "5f4c005925c24e7e6231d08c54258e4be044131f1d4794332313f543b1807324"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-e8a48d022a500b9c877740fd41edc9e55cdd036cac5f37da64491ad719a966a5"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "month-year",
+      "expression": "July 2026",
+      "locators": [
+        {
+          "path": "month-year-raw.md",
+          "sha256": "eefc296d3304016ca753523ff81d4773416fee15a1baf1201f4e9d636574e8fc",
+          "line": 1
+        },
+        {
+          "path": "month-year.md",
+          "sha256": "67a188a84e1ce9549f6de6862be1d53b7aec35d67e450f3fab19eaa9cc5ac90a",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-07-01T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2026-07-01",
+      "discovered": [
+        "2026-07-01"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-07-01",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "month-year-normalized.md",
+            "sha256": "a6248f01ad5e0799a05bf36a19492e960448b98b87838baa7eccf88e37819643"
+          },
+          "merge_dates": [
+            "2026-07-01"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-07-01-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-07-01"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-07-01 to 2026-07-01"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-07-01 to 2026-07-01"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "month-year.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "month year - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - month year - Incident:** July 2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "month-year-legacy-v1-normalized.md",
+              "sha256": "2281abbef60fec2a8d56d35c171b7b3253ec01c127eaccc599e39f097a67cf82"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-a0cb1d020dc75f6258f89ef0b8abb4600689e0f0a7e6ad37abfdae4f6b44345b"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 37
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "month-year.md",
+              "title": "month year - Incident",
+              "start_line": 1,
+              "source_sha256": "67a188a84e1ce9549f6de6862be1d53b7aec35d67e450f3fab19eaa9cc5ac90a"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - month year - Incident:** July 2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "month-year-structural-v1-normalized.md",
+              "sha256": "2281abbef60fec2a8d56d35c171b7b3253ec01c127eaccc599e39f097a67cf82"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-a0cb1d020dc75f6258f89ef0b8abb4600689e0f0a7e6ad37abfdae4f6b44345b"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "month-only",
+      "expression": "July",
+      "locators": [
+        {
+          "path": "month-only-raw.md",
+          "sha256": "b40a156f2099ad4a310c0a37e92aabf15dfa356b0fc8f226129e5461011968b7",
+          "line": 1
+        },
+        {
+          "path": "month-only.md",
+          "sha256": "f90d402eb5285b7aa41fab8de966231f6dd700b264e6750912b16a5457b3835d",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2025-07-01T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2025-07-01",
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2025-07-01",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "month-only-normalized.md",
+            "sha256": "e1d58956b73fb7fa7f39069a2e8dc2ed51c279aef1b4f8e62c103cfad4ca9299"
+          },
+          "merge_dates": [
+            "2025-07-01"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2025-07-01-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2025-07-01"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2025-07-01 to 2025-07-01"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2025-07-01 to 2025-07-01"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "month-only.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "month only - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - month only - Incident:** July Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "month-only-legacy-v1-normalized.md",
+              "sha256": "1d7362e7e72b1d1e8c89a031d8f4d62411bc0fee2343e51c94047aa88bfaf12a"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-8abefdf97afd41a65db455b4f593303dae431811287d1af27ee4a6a751bdcf17"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 32
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "month-only.md",
+              "title": "month only - Incident",
+              "start_line": 1,
+              "source_sha256": "f90d402eb5285b7aa41fab8de966231f6dd700b264e6750912b16a5457b3835d"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - month only - Incident:** July Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "month-only-structural-v1-normalized.md",
+              "sha256": "1d7362e7e72b1d1e8c89a031d8f4d62411bc0fee2343e51c94047aa88bfaf12a"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-8abefdf97afd41a65db455b4f593303dae431811287d1af27ee4a6a751bdcf17"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "month-day",
+      "expression": "July 16",
+      "locators": [
+        {
+          "path": "month-day-raw.md",
+          "sha256": "803eb68049b84042a3e7e0ad5cc50c88597f235a66c42bb30c268b604db85b6a",
+          "line": 1
+        },
+        {
+          "path": "month-day.md",
+          "sha256": "06f4f5ead97d63a871428adcacc91cbe9ba2f3f633d92cb35b53f62aa788e25f",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2025-07-16T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2025-07-16",
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2025-07-16",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "month-day-normalized.md",
+            "sha256": "f464f4ab39d0f0a97552a59fefe4e01627864efb23735c73006ca2ea55d90735"
+          },
+          "merge_dates": [
+            "2025-07-16"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2025-07-16-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2025-07-16"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2025-07-16 to 2025-07-16"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2025-07-16 to 2025-07-16"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "month-day.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "month day - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - month day - Incident:** July 16 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "month-day-legacy-v1-normalized.md",
+              "sha256": "ca219a2acba558f54d2647206b5fb71cdd5852f37b412f68ae527168b5c7cc20"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-53e46819733af08fe19780c53185285f0a1d2492a98d6866bd7d8ac33bef3f4d"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 35
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "month-day.md",
+              "title": "month day - Incident",
+              "start_line": 1,
+              "source_sha256": "06f4f5ead97d63a871428adcacc91cbe9ba2f3f633d92cb35b53f62aa788e25f"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - month day - Incident:** July 16 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "month-day-structural-v1-normalized.md",
+              "sha256": "ca219a2acba558f54d2647206b5fb71cdd5852f37b412f68ae527168b5c7cc20"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-53e46819733af08fe19780c53185285f0a1d2492a98d6866bd7d8ac33bef3f4d"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "fuzzy",
+      "expression": "reported July",
+      "locators": [
+        {
+          "path": "fuzzy-raw.md",
+          "sha256": "ecb0b5fbe9213a85b78c72162de8cc184310ec999431075e167bbfe06f785a93",
+          "line": 1
+        },
+        {
+          "path": "fuzzy.md",
+          "sha256": "03e331ea0417eb382c00819659947756918595f912f06009ab9d2bbbeecbc339",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2025-07-01T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2025-07-01",
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2025-07-01",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "fuzzy-normalized.md",
+            "sha256": "e1d58956b73fb7fa7f39069a2e8dc2ed51c279aef1b4f8e62c103cfad4ca9299"
+          },
+          "merge_dates": [
+            "2025-07-01"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2025-07-01-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2025-07-01"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2025-07-01 to 2025-07-01"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2025-07-01 to 2025-07-01"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "fuzzy.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "fuzzy - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - fuzzy - Incident:** reported July Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "fuzzy-legacy-v1-normalized.md",
+              "sha256": "4aef06e9cb5523a93ca16de976e472fac144e21b5fc858c36a1b2be558309eb3"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-332d422502562b4147c6b4afc897dc50201bc7b281789ddb59ad75224a75c47f"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 41
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "fuzzy.md",
+              "title": "fuzzy - Incident",
+              "start_line": 1,
+              "source_sha256": "03e331ea0417eb382c00819659947756918595f912f06009ab9d2bbbeecbc339"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - fuzzy - Incident:** reported July Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "fuzzy-structural-v1-normalized.md",
+              "sha256": "4aef06e9cb5523a93ca16de976e472fac144e21b5fc858c36a1b2be558309eb3"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-332d422502562b4147c6b4afc897dc50201bc7b281789ddb59ad75224a75c47f"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "numeric",
+      "expression": "03/04/2026",
+      "locators": [
+        {
+          "path": "numeric-raw.md",
+          "sha256": "6d37362c16c53b49610915a79bdfb23bc042823a6d7f3b7ea2e806308b0c2329",
+          "line": 1
+        },
+        {
+          "path": "numeric.md",
+          "sha256": "07d3070bd283a47839835c6d95d01ace6d1f32d7c1618b58d1879cd867b2a387",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-03-04T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2026-03-04",
+      "discovered": [
+        "2026-03-04"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-03-04",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "numeric-normalized.md",
+            "sha256": "293550689e10de46d82171aad59790cec4de521943a46ff61fe597b73efe1423"
+          },
+          "merge_dates": [
+            "2026-03-04"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-03-04-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-03-04"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-03-04 to 2026-03-04"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-03-04 to 2026-03-04"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "numeric.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "numeric - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - numeric - Incident:** 03/04/2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "numeric-legacy-v1-normalized.md",
+              "sha256": "d3e90e0f4daccbeadd91a6ae84448de71aa596140a0b29d20f16aa44444e2e7e"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-5031b6941de7b39fbec36ffc20ab1bf4b9226ba03b94c2a7b535e35e964637a4"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "numeric.md",
+              "title": "numeric - Incident",
+              "start_line": 1,
+              "source_sha256": "07d3070bd283a47839835c6d95d01ace6d1f32d7c1618b58d1879cd867b2a387"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - numeric - Incident:** 03/04/2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "numeric-structural-v1-normalized.md",
+              "sha256": "d3e90e0f4daccbeadd91a6ae84448de71aa596140a0b29d20f16aa44444e2e7e"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-5031b6941de7b39fbec36ffc20ab1bf4b9226ba03b94c2a7b535e35e964637a4"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "numeric-reversed",
+      "expression": "13/04/2026",
+      "locators": [
+        {
+          "path": "numeric-reversed-raw.md",
+          "sha256": "b0f54a7ae9fda74e61a01b2e761861b719e5dd632b9dfd5e90dad743b54d9ee9",
+          "line": 1
+        },
+        {
+          "path": "numeric-reversed.md",
+          "sha256": "e922538ac5742dad3280b703604fabf385fcc8562a0df556649a78a9fad3f3ca",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-04-13T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2026-04-13",
+      "discovered": [
+        "2026-04-13"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-04-13",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "numeric-reversed-normalized.md",
+            "sha256": "4094e049849090fcf5648a7319dcd848c48aa4674b39247c0e20f075c95be956"
+          },
+          "merge_dates": [
+            "2026-04-13"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-04-13-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-04-13"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-04-13 to 2026-04-13"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-04-13 to 2026-04-13"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "numeric-reversed.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "numeric reversed - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - numeric reversed - Incident:** 13/04/2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "numeric-reversed-legacy-v1-normalized.md",
+              "sha256": "6c9a9843188a7905eb96df1de73912da100cf239bc142336fca0a868ec36f25c"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-96fe56bb937efd1c384735fe6258329056df7d0d0d9e3ac8022fb3d708ab5699"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "numeric-reversed.md",
+              "title": "numeric reversed - Incident",
+              "start_line": 1,
+              "source_sha256": "e922538ac5742dad3280b703604fabf385fcc8562a0df556649a78a9fad3f3ca"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - numeric reversed - Incident:** 13/04/2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "numeric-reversed-structural-v1-normalized.md",
+              "sha256": "6c9a9843188a7905eb96df1de73912da100cf239bc142336fca0a868ec36f25c"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-96fe56bb937efd1c384735fe6258329056df7d0d0d9e3ac8022fb3d708ab5699"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "invalid-iso",
+      "expression": "2026-02-30",
+      "locators": [
+        {
+          "path": "invalid-iso-raw.md",
+          "sha256": "5907b98604426cbd3242dc5e2fa5385612a0d15de59b9fa84f4115220b0fce50",
+          "line": 1
+        },
+        {
+          "path": "invalid-iso.md",
+          "sha256": "0f99452dce86546599238cb02b974cb3e6b21334d7ee6eb1ace5b776949aee39",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": null,
+        "error": "ParserError: day is out of range for month: 2026-02-30"
+      },
+      "ingest_single": "2026-02-01",
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-02-30",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "invalid-iso-normalized.md",
+            "sha256": "2c631f4342cce16712ae79d9422eb8f505b4053a11a93b9b895688d929fffae6"
+          },
+          "merge_dates": [
+            "2026-02-30"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-02-30-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-02-30"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-02-30 to 2026-02-30"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-02-30 to 2026-02-30"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-02-30",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "invalid-iso.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-02-30",
+              "title": "invalid iso - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": null,
+          "render_error": "ValueError: day is out of range for month",
+          "accepted_dates": null,
+          "ingest_rejections": null,
+          "downstream": null
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "invalid-iso.md",
+              "title": "invalid iso - Incident",
+              "start_line": 1,
+              "source_sha256": "0f99452dce86546599238cb02b974cb3e6b21334d7ee6eb1ace5b776949aee39"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - invalid iso - Incident:** 2026-02-30 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "invalid-iso-structural-v1-normalized.md",
+              "sha256": "0ff2b5f4d0d836a9b39fc2ba4095501bf2eba3b1ee7276a47939f835de12079a"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-90d356329dad7cae2c65a98e7feca6f2e7f8cb52a7a4b639360fe6d68c611d1f"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "invalid-named",
+      "expression": "February 30, 2026",
+      "locators": [
+        {
+          "path": "invalid-named-raw.md",
+          "sha256": "fc80171ff95b501ac36e542622f7ed2fb7fdac194fd85e63d7fe8e85dd87d68c",
+          "line": 1
+        },
+        {
+          "path": "invalid-named.md",
+          "sha256": "56e31e005aaca731d9a580c64be233adc495187dc16bc30401041df0c65ea25f",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": null,
+        "error": "ParserError: day is out of range for month: February 30, 2026"
+      },
+      "ingest_single": null,
+      "discovered": [],
+      "raw_ingest": {
+        "events": [],
+        "rejections": [
+          {
+            "input_file": "",
+            "line_number": 1,
+            "event_index": 1,
+            "raw_heading": "- **February 30, 2026 - Incident:** Synthetic body",
+            "rejected_body": "Synthetic body",
+            "reason_code": "missing_event_date",
+            "reason": "No ISO date or parseable date found in bold heading"
+          }
+        ],
+        "downstream": null
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "invalid-named.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "invalid named - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - invalid named - Incident:** February 30, 2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "invalid-named-legacy-v1-normalized.md",
+              "sha256": "b3d34957f166a7159309ceb0c33d7371e45cbb1a77e94473988729689f0aae8a"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-7a3c11e42a5583e73b0f4fe04774943186ed6752e5418269d9075411ffa09ff8"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 45
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "invalid-named.md",
+              "title": "invalid named - Incident",
+              "start_line": 1,
+              "source_sha256": "56e31e005aaca731d9a580c64be233adc495187dc16bc30401041df0c65ea25f"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - invalid named - Incident:** February 30, 2026 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "invalid-named-structural-v1-normalized.md",
+              "sha256": "b3d34957f166a7159309ceb0c33d7371e45cbb1a77e94473988729689f0aae8a"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-7a3c11e42a5583e73b0f4fe04774943186ed6752e5418269d9075411ffa09ff8"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "short-range",
+      "expression": "July 16, 2026\u201318",
+      "locators": [
+        {
+          "path": "short-range-raw.md",
+          "sha256": "0b52138fa134e741caf3e30192198d660688a2cb995b1e5ccf5f81326e2fc09f",
+          "line": 1
+        },
+        {
+          "path": "short-range.md",
+          "sha256": "aeb2c99c3aff9f84e42be848991759451ecd578c3cc51c10863b07139e8a560d",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2018-07-16T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2026-07-16",
+      "discovered": [
+        "2026-07-16"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-07-16",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "short-range-normalized.md",
+            "sha256": "fbb8f1227667524bdb21d5e7b3bc860aaf2b3f646b012c996b64b43489e61774"
+          },
+          "merge_dates": [
+            "2026-07-16"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-07-16-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-07-16"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-07-16 to 2026-07-16"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-07-16 to 2026-07-16"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "short-range.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "short range - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - short range - Incident:** July 16, 2026\u201318 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "short-range-legacy-v1-normalized.md",
+              "sha256": "97ab30efd4867542f34a563723f805acd99fabbe30045d47528b03879c7f5e30"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-ae7685e1e0bc662bb6569e49f59b06a5454269d5b45d4b62532982dda4967f99"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 46
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "default",
+              "locator_kind": "markdown_section",
+              "source_file": "short-range.md",
+              "title": "short range - Incident",
+              "start_line": 1,
+              "source_sha256": "aeb2c99c3aff9f84e42be848991759451ecd578c3cc51c10863b07139e8a560d"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - short range - Incident:** July 16, 2026\u201318 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "short-range-structural-v1-normalized.md",
+              "sha256": "97ab30efd4867542f34a563723f805acd99fabbe30045d47528b03879c7f5e30"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-ae7685e1e0bc662bb6569e49f59b06a5454269d5b45d4b62532982dda4967f99"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "explicit-range",
+      "expression": "2026-07-16 to 2026-07-18",
+      "locators": [
+        {
+          "path": "explicit-range-raw.md",
+          "sha256": "d0499c81a3c0026a8598de00f15b0279f05e2d02597ef510c33dfabcc241cffd",
+          "line": 1
+        },
+        {
+          "path": "explicit-range.md",
+          "sha256": "5dcfe83a19786b4eec28f9abfd26d56f230023e2349989b57eeebb7224850214",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-07-16T20:26:00-18:00",
+        "error": null
+      },
+      "ingest_single": "2026-07-16",
+      "discovered": [
+        "2026-07-16",
+        "2026-07-18"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-07-16",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "explicit-range-normalized.md",
+            "sha256": "fbb8f1227667524bdb21d5e7b3bc860aaf2b3f646b012c996b64b43489e61774"
+          },
+          "merge_dates": [
+            "2026-07-16"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-07-16-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-07-16"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-07-16 to 2026-07-16"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-07-16 to 2026-07-16"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "explicit-range.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "explicit range - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - explicit range - Incident:** 2026-07-16 to 2026-07-18 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "explicit-range-legacy-v1-normalized.md",
+              "sha256": "963d33d8d84025ba6663ae82865937cc3ea148a1ddf2d914fdcbec18f034159b"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-743f1028d0883b952b0b9d1a43bd01493cf94cd9b91fc408ef7cb9ef425e9a4e"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 52
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "explicit-range.md",
+              "title": "explicit range - Incident",
+              "start_line": 1,
+              "source_sha256": "5dcfe83a19786b4eec28f9abfd26d56f230023e2349989b57eeebb7224850214"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - explicit range - Incident:** 2026-07-16 to 2026-07-18 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "explicit-range-structural-v1-normalized.md",
+              "sha256": "963d33d8d84025ba6663ae82865937cc3ea148a1ddf2d914fdcbec18f034159b"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-743f1028d0883b952b0b9d1a43bd01493cf94cd9b91fc408ef7cb9ef425e9a4e"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "conflict",
+      "expression": "2026-07-18 or 2026-07-16",
+      "locators": [
+        {
+          "path": "conflict-raw.md",
+          "sha256": "448b4c93487f7b5635824602f89eecfd85354b212fc97ae2db0da0516cea20bc",
+          "line": 1
+        },
+        {
+          "path": "conflict.md",
+          "sha256": "bb730c70fb6eb54fec9839e0c0555a916d5ea37ddc388ead841b87ae5250e4cb",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-07-18T20:26:00-16:00",
+        "error": null
+      },
+      "ingest_single": "2026-07-18",
+      "discovered": [
+        "2026-07-16",
+        "2026-07-18"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-07-18",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "conflict-normalized.md",
+            "sha256": "7ca93ed512a457508a48eec6368883856cba7a4ec974b59a2a50e01d92285440"
+          },
+          "merge_dates": [
+            "2026-07-18"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-07-18-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-07-18"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-07-18 to 2026-07-18"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-07-18 to 2026-07-18"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-18",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "conflict.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-18",
+              "title": "conflict - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-18 - conflict - Incident:** 2026-07-18 or 2026-07-16 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-18"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "conflict-legacy-v1-normalized.md",
+              "sha256": "0178c660cbf8606f028d5f21f7b0c929dd48819dd8675634caaf8b66b8783266"
+            },
+            "merge_dates": [
+              "2026-07-18"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-18-0af7fbaf046fd040470a61bd7d06ae20bce5798742280ddd37a244cd25d987b9"
+            ],
+            "index_dates": [
+              "2026-07-18"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-18 to 2026-07-18"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-18 to 2026-07-18"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 52
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-18",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "conflict.md",
+              "title": "conflict - Incident",
+              "start_line": 1,
+              "source_sha256": "bb730c70fb6eb54fec9839e0c0555a916d5ea37ddc388ead841b87ae5250e4cb"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-18 - conflict - Incident:** 2026-07-18 or 2026-07-16 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-18"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "conflict-structural-v1-normalized.md",
+              "sha256": "0178c660cbf8606f028d5f21f7b0c929dd48819dd8675634caaf8b66b8783266"
+            },
+            "merge_dates": [
+              "2026-07-18"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-18-0af7fbaf046fd040470a61bd7d06ae20bce5798742280ddd37a244cd25d987b9"
+            ],
+            "index_dates": [
+              "2026-07-18"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-18 to 2026-07-18"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-18 to 2026-07-18"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "before-window",
+      "expression": "2021-12-31",
+      "locators": [
+        {
+          "path": "before-window-raw.md",
+          "sha256": "d5594436ee80839795754e4af63f917716e587c112aeb46036ed7e327d91d7d1",
+          "line": 1
+        },
+        {
+          "path": "before-window.md",
+          "sha256": "0b795b9ffbf805063e47d7f3d9ab71312c983aea9932ca19a0a83e1f13334649",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2021-12-31T00:00:00",
+        "error": null
+      },
+      "ingest_single": null,
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2021-12-31",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "before-window-normalized.md",
+            "sha256": "2eceda08a9bf3dc16dba42ce6ff976d8fc5c59a8d1c385b58e767c52e834e203"
+          },
+          "merge_dates": [
+            "2021-12-31"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2021-12-31-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2021-12-31"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2021-12-31 to 2021-12-31"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2021-12-31 to 2021-12-31"
+          ]
+        }
+      },
+      "insurance_first_date": "2021-12-31",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "before-window.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2021-12-31",
+              "title": "before window - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2021-12-31 - before window - Incident:** 2021-12-31 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2021-12-31"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "before-window-legacy-v1-normalized.md",
+              "sha256": "6e4dfd23050509f8aba775c7bdbac62a6dc4abcf95efc211e3ce5b35d709bcde"
+            },
+            "merge_dates": [
+              "2021-12-31"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2021-12-31-b7136c91782b205b7db60809d05c48dd5ce00aec1c3ecde47e72b499675ddff5"
+            ],
+            "index_dates": [
+              "2021-12-31"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2021-12-31 to 2021-12-31"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2021-12-31 to 2021-12-31"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2021-12-31",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "before-window.md",
+              "title": "before window - Incident",
+              "start_line": 1,
+              "source_sha256": "0b795b9ffbf805063e47d7f3d9ab71312c983aea9932ca19a0a83e1f13334649"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2021-12-31 - before window - Incident:** 2021-12-31 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2021-12-31"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "before-window-structural-v1-normalized.md",
+              "sha256": "6e4dfd23050509f8aba775c7bdbac62a6dc4abcf95efc211e3ce5b35d709bcde"
+            },
+            "merge_dates": [
+              "2021-12-31"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2021-12-31-b7136c91782b205b7db60809d05c48dd5ce00aec1c3ecde47e72b499675ddff5"
+            ],
+            "index_dates": [
+              "2021-12-31"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2021-12-31 to 2021-12-31"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2021-12-31 to 2021-12-31"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "first-in-window",
+      "expression": "2022-01-01",
+      "locators": [
+        {
+          "path": "first-in-window-raw.md",
+          "sha256": "f706a2d9489f728dff91346b5253c14e667babf292d863e5901dd5aee16e5732",
+          "line": 1
+        },
+        {
+          "path": "first-in-window.md",
+          "sha256": "5a7504bc199d6af70f009eaf90cdb3cf0c4965dd7e4b4b184deaaf9274bf2b88",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2022-01-01T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2022-01-01",
+      "discovered": [
+        "2022-01-01"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2022-01-01",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "first-in-window-normalized.md",
+            "sha256": "239b0ec6d27f62035ad1797491478eaaec941e0e9b60361ef0e445f21183a20f"
+          },
+          "merge_dates": [
+            "2022-01-01"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2022-01-01-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2022-01-01"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2022-01-01 to 2022-01-01"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2022-01-01 to 2022-01-01"
+          ]
+        }
+      },
+      "insurance_first_date": "2022-01-01",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "first-in-window.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2022-01-01",
+              "title": "first in window - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2022-01-01 - first in window - Incident:** 2022-01-01 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2022-01-01"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "first-in-window-legacy-v1-normalized.md",
+              "sha256": "d59f04f9baf70d5a4353b75addf03245b29186145f9cbd36be940b69656d4ffa"
+            },
+            "merge_dates": [
+              "2022-01-01"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2022-01-01-c491e2aa5d0e9a7f0268b7bada4e2369a15d36e52224e4de6123d52900c76531"
+            ],
+            "index_dates": [
+              "2022-01-01"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2022-01-01 to 2022-01-01"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2022-01-01 to 2022-01-01"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2022-01-01",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "first-in-window.md",
+              "title": "first in window - Incident",
+              "start_line": 1,
+              "source_sha256": "5a7504bc199d6af70f009eaf90cdb3cf0c4965dd7e4b4b184deaaf9274bf2b88"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2022-01-01 - first in window - Incident:** 2022-01-01 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2022-01-01"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "first-in-window-structural-v1-normalized.md",
+              "sha256": "d59f04f9baf70d5a4353b75addf03245b29186145f9cbd36be940b69656d4ffa"
+            },
+            "merge_dates": [
+              "2022-01-01"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2022-01-01-c491e2aa5d0e9a7f0268b7bada4e2369a15d36e52224e4de6123d52900c76531"
+            ],
+            "index_dates": [
+              "2022-01-01"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2022-01-01 to 2022-01-01"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2022-01-01 to 2022-01-01"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "last-in-window",
+      "expression": "2027-12-31",
+      "locators": [
+        {
+          "path": "last-in-window-raw.md",
+          "sha256": "e833d3c164f847278a76915c837fdc0f230d77bec1961aabeaed1740c52b7245",
+          "line": 1
+        },
+        {
+          "path": "last-in-window.md",
+          "sha256": "312db6b73c80926a705353952af4f69b6564138701b30580798a966698a6e2da",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2027-12-31T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2027-12-01",
+      "discovered": [
+        "2027-12-31"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2027-12-31",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "last-in-window-normalized.md",
+            "sha256": "5841a6452895e5323af0bd2ec65e392c7861163c1aff4d4d714d678eac94fa5e"
+          },
+          "merge_dates": [
+            "2027-12-31"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2027-12-31-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2027-12-31"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2027-12-31 to 2027-12-31"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2027-12-31 to 2027-12-31"
+          ]
+        }
+      },
+      "insurance_first_date": "2027-12-31",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "last-in-window.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2027-12-31",
+              "title": "last in window - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2027-12-31 - last in window - Incident:** 2027-12-31 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2027-12-31"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "last-in-window-legacy-v1-normalized.md",
+              "sha256": "2fb63243f512dec5011a4d0b6578d83d52afd1479821017d231cd395641e7720"
+            },
+            "merge_dates": [
+              "2027-12-31"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2027-12-31-479156295edbc657f73ef30b2d6e6acecbe8a66fc7822c4e910e1ba96fc08dab"
+            ],
+            "index_dates": [
+              "2027-12-31"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2027-12-31 to 2027-12-31"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2027-12-31 to 2027-12-31"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2027-12-31",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "last-in-window.md",
+              "title": "last in window - Incident",
+              "start_line": 1,
+              "source_sha256": "312db6b73c80926a705353952af4f69b6564138701b30580798a966698a6e2da"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2027-12-31 - last in window - Incident:** 2027-12-31 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2027-12-31"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "last-in-window-structural-v1-normalized.md",
+              "sha256": "2fb63243f512dec5011a4d0b6578d83d52afd1479821017d231cd395641e7720"
+            },
+            "merge_dates": [
+              "2027-12-31"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2027-12-31-479156295edbc657f73ef30b2d6e6acecbe8a66fc7822c4e910e1ba96fc08dab"
+            ],
+            "index_dates": [
+              "2027-12-31"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2027-12-31 to 2027-12-31"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2027-12-31 to 2027-12-31"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "after-window",
+      "expression": "2028-01-01",
+      "locators": [
+        {
+          "path": "after-window-raw.md",
+          "sha256": "0f7a238e8f6dfd314ebbed22cca3cfdff0a63d6757a81a57e1193c70813c6a59",
+          "line": 1
+        },
+        {
+          "path": "after-window.md",
+          "sha256": "02aba57300a2705da8f88bd7b07c44aafe74e9165d837a14dc68510220586169",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2028-01-01T00:00:00",
+        "error": null
+      },
+      "ingest_single": null,
+      "discovered": [],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2028-01-01",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "after-window-normalized.md",
+            "sha256": "f25477d6871c73fa979c43539ecf419779f8ebcacba5fc833e92773c87e719d7"
+          },
+          "merge_dates": [
+            "2028-01-01"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2028-01-01-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2028-01-01"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2028-01-01 to 2028-01-01"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2028-01-01 to 2028-01-01"
+          ]
+        }
+      },
+      "insurance_first_date": "2028-01-01",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "after-window.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2028-01-01",
+              "title": "after window - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2028-01-01 - after window - Incident:** 2028-01-01 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2028-01-01"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "after-window-legacy-v1-normalized.md",
+              "sha256": "1b3eb3b757d584b4abdc7af6b6c2d8634da768919ee3d35fa207a5326c283693"
+            },
+            "merge_dates": [
+              "2028-01-01"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2028-01-01-9d9ef920a76789ed21dca5ef296acfca96829b2f8e1eabc7ff1aa7ace2c70618"
+            ],
+            "index_dates": [
+              "2028-01-01"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2028-01-01 to 2028-01-01"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2028-01-01 to 2028-01-01"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2028-01-01",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "after-window.md",
+              "title": "after window - Incident",
+              "start_line": 1,
+              "source_sha256": "02aba57300a2705da8f88bd7b07c44aafe74e9165d837a14dc68510220586169"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2028-01-01 - after window - Incident:** 2028-01-01 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2028-01-01"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "after-window-structural-v1-normalized.md",
+              "sha256": "1b3eb3b757d584b4abdc7af6b6c2d8634da768919ee3d35fa207a5326c283693"
+            },
+            "merge_dates": [
+              "2028-01-01"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2028-01-01-9d9ef920a76789ed21dca5ef296acfca96829b2f8e1eabc7ff1aa7ace2c70618"
+            ],
+            "index_dates": [
+              "2028-01-01"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2028-01-01 to 2028-01-01"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2028-01-01 to 2028-01-01"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "complete-control",
+      "expression": "2026-07-16",
+      "locators": [
+        {
+          "path": "complete-control-raw.md",
+          "sha256": "830a27c38f275d60c5a71592dae91ea9fe5758e88a8f5a66dc7c6aca5ba523c2",
+          "line": 1
+        },
+        {
+          "path": "complete-control.md",
+          "sha256": "912b0875123137e0d26b40f70091b7e100c86cb0e2b5094dc11a2c8133dd35a3",
+          "heading_line": 1,
+          "expression_line": 2
+        }
+      ],
+      "dateutil_default": {
+        "value": "2026-07-16T00:00:00",
+        "error": null
+      },
+      "ingest_single": "2026-07-01",
+      "discovered": [
+        "2026-07-16"
+      ],
+      "raw_ingest": {
+        "events": [
+          {
+            "date": "2026-07-16",
+            "title": "Incident",
+            "body": "Synthetic body"
+          }
+        ],
+        "rejections": [],
+        "downstream": {
+          "normalized": {
+            "path": "complete-control-normalized.md",
+            "sha256": "fbb8f1227667524bdb21d5e7b3bc860aaf2b3f646b012c996b64b43489e61774"
+          },
+          "merge_dates": [
+            "2026-07-16"
+          ],
+          "duplicates": [],
+          "anchors": [
+            "event-2026-07-16-24a225060015d36ac2507b199f561043ed5374faada4fb75c880c19017f40038"
+          ],
+          "index_dates": [
+            "2026-07-16"
+          ],
+          "template_date_lines": [
+            "> **Date range:** 2026-07-16 to 2026-07-16"
+          ],
+          "fallback_date_lines": [
+            "> **Date range:** 2026-07-16 to 2026-07-16"
+          ]
+        }
+      },
+      "insurance_first_date": "2026-07-16",
+      "incident_date": null,
+      "uncertainty": "Synthetic parsing and ordering observation only. Occurrence role is unspecified.",
+      "modes": {
+        "legacy-v1": {
+          "lineage": [
+            {
+              "locator_kind": "markdown_section",
+              "source_file": "complete-control.md",
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "title": "complete control - Incident",
+              "start_line": 1
+            }
+          ],
+          "structural_diagnostics": null,
+          "staged_heading": "- **2026-07-16 - complete control - Incident:** 2026-07-16 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "complete-control-legacy-v1-normalized.md",
+              "sha256": "1a80623203087fd0acbd254e6be1c6fd6fc2bb966cb50a52fe521bcf4ed30b4e"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-6ef2b880299c2a31dc13f829f809f02a4ccd4326c1252eba8312c382ca30fdd7"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        },
+        "structural-v1": {
+          "lineage": [
+            {
+              "candidate_ordinal": 1,
+              "heading_level": 2,
+              "original_heading_text": "Incident",
+              "heading_span": {
+                "start_line": 1,
+                "end_line": 1,
+                "start_byte": 0,
+                "end_byte": 12
+              },
+              "section_span": {
+                "start_line": 1,
+                "end_line": 2,
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "staged_event_ordinal": 1,
+              "date": "2026-07-16",
+              "date_role": "section",
+              "locator_kind": "markdown_section",
+              "source_file": "complete-control.md",
+              "title": "complete control - Incident",
+              "start_line": 1,
+              "source_sha256": "912b0875123137e0d26b40f70091b7e100c86cb0e2b5094dc11a2c8133dd35a3"
+            }
+          ],
+          "structural_diagnostics": [],
+          "staged_heading": "- **2026-07-16 - complete control - Incident:** 2026-07-16 Synthetic body",
+          "render_error": null,
+          "accepted_dates": [
+            "2026-07-16"
+          ],
+          "ingest_rejections": [],
+          "downstream": {
+            "normalized": {
+              "path": "complete-control-structural-v1-normalized.md",
+              "sha256": "1a80623203087fd0acbd254e6be1c6fd6fc2bb966cb50a52fe521bcf4ed30b4e"
+            },
+            "merge_dates": [
+              "2026-07-16"
+            ],
+            "duplicates": [],
+            "anchors": [
+              "event-2026-07-16-6ef2b880299c2a31dc13f829f809f02a4ccd4326c1252eba8312c382ca30fdd7"
+            ],
+            "index_dates": [
+              "2026-07-16"
+            ],
+            "template_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ],
+            "fallback_date_lines": [
+              "> **Date range:** 2026-07-16 to 2026-07-16"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "identity": [
+    {
+      "dates": [
+        "2026-07-16",
+        "2026-07-16"
+      ],
+      "body": "Same synthetic body",
+      "duplicates": [
+        {
+          "date": "2026-07-16",
+          "hash": "44676d5e16edb4a1bd9e8dbdd47c141ac05f10e528b5f95d78be2d579148db8b",
+          "sources": [
+            "identity-0",
+            "identity-1"
+          ],
+          "title": "Incident",
+          "note": "Duplicate content (same date + same body)"
+        }
+      ],
+      "survivor_dates": [
+        "2026-07-16"
+      ],
+      "anchors": [
+        "event-2026-07-16-44676d5e16edb4a1bd9e8dbdd47c141ac05f10e528b5f95d78be2d579148db8b"
+      ],
+      "source_ids": [
+        "source_event:synthetic:3d540d320a739c6673d009ae480a6ec62ed3cb183ac941c0f6b7a9d92ce02c6b",
+        "source_event:synthetic:3d540d320a739c6673d009ae480a6ec62ed3cb183ac941c0f6b7a9d92ce02c6b"
+      ],
+      "report_ids": [
+        "report_event:synthetic:c332345ddec5875ea298f6da99c54287cbf5919e93713bd4f40c9729d34f5726",
+        "report_event:synthetic:c332345ddec5875ea298f6da99c54287cbf5919e93713bd4f40c9729d34f5726"
+      ]
+    },
+    {
+      "dates": [
+        "2026-07-16",
+        "2026-07-17"
+      ],
+      "body": "Same synthetic body",
+      "duplicates": [],
+      "survivor_dates": [
+        "2026-07-16",
+        "2026-07-17"
+      ],
+      "anchors": [
+        "event-2026-07-16-44676d5e16edb4a1bd9e8dbdd47c141ac05f10e528b5f95d78be2d579148db8b",
+        "event-2026-07-17-44676d5e16edb4a1bd9e8dbdd47c141ac05f10e528b5f95d78be2d579148db8b"
+      ],
+      "source_ids": [
+        "source_event:synthetic:3d540d320a739c6673d009ae480a6ec62ed3cb183ac941c0f6b7a9d92ce02c6b",
+        "source_event:synthetic:3d540d320a739c6673d009ae480a6ec62ed3cb183ac941c0f6b7a9d92ce02c6b"
+      ],
+      "report_ids": [
+        "report_event:synthetic:c332345ddec5875ea298f6da99c54287cbf5919e93713bd4f40c9729d34f5726",
+        "report_event:synthetic:6c67f4de11dbab7acb29f57f196b4846119026864370e07b54301f2a8ee2e204"
+      ]
+    }
+  ],
+  "cli": [
+    {
+      "case": "override",
+      "locator": {
+        "path": "override.md",
+        "sha256": "c0537c3821f6854f28a7ee18c52f0732d038618a71751c17bf46239fa1b46d5e",
+        "line": 1
+      },
+      "args": [
+        "--date-override",
+        "July 2028"
+      ],
+      "exit": 0,
+      "diagnostics": "WARNING: Override date year 2028 seems out of range; using anyway.\nINFO: Date overridden to 2028-07-01\nINFO: Extracted 1 events, 0 rejected.\nINFO: Normalised file written to <synthetic>\\override-output.md\n",
+      "stderr": "",
+      "normalized": "---\nsource: Override\ntitle: Override Incidents\ninput_file: override.md\nevent_count: 1\ndate: '2028-07-01'\n---\n\n# Source: Override\n\n## Event: 2028-07-01 \u2013 Incident\n\nSynthetic body\n",
+      "rejections": null
+    },
+    {
+      "case": "strict-absence",
+      "locator": {
+        "path": "strict-absence.md",
+        "sha256": "c0537c3821f6854f28a7ee18c52f0732d038618a71751c17bf46239fa1b46d5e",
+        "line": 1
+      },
+      "args": [],
+      "exit": 1,
+      "diagnostics": "WARNING: No dates found in content; date will be 'unknown'.\nWARNING: Rejected event at line 1: undated heading 'Incident'\nINFO: Extracted 0 events, 1 rejected.\nINFO: Rejection manifest written to <synthetic>\\strict-absence-output.rejections.json\nERROR: 1 event(s) rejected due to undated headings. Use --allow-undated to write partial output instead.\n",
+      "stderr": "",
+      "normalized": null,
+      "rejections": {
+        "manifest_type": "complete",
+        "input_file": "strict-absence.md",
+        "accepted_event_count": 0,
+        "rejected_event_count": 1,
+        "rejected_events": [
+          {
+            "input_file": "strict-absence.md",
+            "line_number": 1,
+            "event_index": 1,
+            "raw_heading": "- **Incident:** Synthetic body",
+            "rejected_body": "Synthetic body",
+            "reason_code": "missing_event_date",
+            "reason": "No ISO date or parseable date found in bold heading"
+          }
+        ]
+      }
+    },
+    {
+      "case": "partial-absence",
+      "locator": {
+        "path": "partial-absence.md",
+        "sha256": "c0537c3821f6854f28a7ee18c52f0732d038618a71751c17bf46239fa1b46d5e",
+        "line": 1
+      },
+      "args": [
+        "--allow-undated"
+      ],
+      "exit": 0,
+      "diagnostics": "WARNING: No dates found in content; date will be 'unknown'.\nWARNING: Rejected event at line 1: undated heading 'Incident'\nINFO: Extracted 0 events, 1 rejected.\nINFO: Rejection manifest written to <synthetic>\\partial-absence-output.rejections.json\nWARNING: Writing partial output with 0 accepted events (1 rejected).\nINFO: Normalised file written to <synthetic>\\partial-absence-output.md\n",
+      "stderr": "",
+      "normalized": "---\nsource: Partial Absence\ntitle: Partial Absence Incidents\ninput_file: partial-absence.md\nevent_count: 0\ndate: unknown\n---\n\n# Source: Partial Absence\n\n_(No events extracted)_\n",
+      "rejections": {
+        "manifest_type": "partial",
+        "input_file": "partial-absence.md",
+        "accepted_event_count": 0,
+        "rejected_event_count": 1,
+        "rejected_events": [
+          {
+            "input_file": "partial-absence.md",
+            "line_number": 1,
+            "event_index": 1,
+            "raw_heading": "- **Incident:** Synthetic body",
+            "rejected_body": "Synthetic body",
+            "reason_code": "missing_event_date",
+            "reason": "No ISO date or parseable date found in bold heading"
+          }
+        ]
+      }
+    }
+  ]
+}
