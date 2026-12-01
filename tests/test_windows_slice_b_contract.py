@@ -32,7 +32,13 @@ active deadline, consume once, then delegate original resume exactly once
 and propagate its return unchanged. On error before delegation raise
 OSError at resume so the existing suspended-child cleanup runs. Watchdog
 independently seals creators, terminates and queries after creator exit on
-loss or ambiguous release. An acknowledged but lost resume is uncertain.
+loss or ambiguous release. Linearize resume admission at the watchdog's single ordered state transition
+from acknowledged to resume-in-flight while case and permit are live. The
+terminal fence competes in the same ordering. If it wins, deny admission;
+if admission wins, retain the in-flight record even if the OS call races
+termination. Neither delivery nor an in-flight record proves an OS call.
+The deadline owner can fence independently of a stalled participant; no
+lock held across IPC, a native operation or receipt I/O gates its deadline.
 No acknowledgement can establish actual exit.
 
 The test controller is a separate deadline owner outside console and job.
@@ -90,8 +96,18 @@ SCRIPTS = (
      ("both attempts admission failed", "resume calls=0", "no fallback create")),
     (3, "creator lost during create",
      ("PERMIT 1", "CREATE enter", "heartbeat expired", "job terminate first",
-      "late suspended creation", "supervisor signalled", "job terminate second", "FINAL(1)"),
-     ("permit sealed after creator exit", "resume calls=0", "coverage unverified")),
+      "late suspended creation", "supervisor signalled", "job terminate second", "FINAL(1)",
+      "RESET", "BOUND(1,11,101)", "ACK delivered", "terminal fence revokes permit 1",
+      "resume admission denied", "creator signalled", "job terminate and requery",
+      "SIGNALLED(1)", "FINAL(1)", "RESET", "BOUND(1,11,101)", "ACK delivered",
+      "resume admission committed for permit 1", "OS resume call races terminal fence",
+      "resume result unavailable", "job terminate first", "creator signalled",
+      "job terminate and requery", "SIGNALLED(1)", "FINAL(1)"),
+     ("first: permit sealed after creator exit; resume calls=0; coverage unverified",
+      "second: revocation before admission; resume calls=0; independently verified exit",
+      "third: committed admission tracked in-flight; OS resume outcome uncertain",
+      "third: seal after creator exit; verify absence only after terminate/requery and handle proof",
+      "third: verified exit leaves OS resume outcome uncertain")),
     (4, "loss at handoff",
      ("PERMIT 1", "CREATE returned suspended", "supervisor exits before identity ack",
       "job drained", "FINAL(1)"),
@@ -118,10 +134,15 @@ SCRIPTS = (
      ("PERMIT 1", "CREATE suspended", "capture slot missing at resume", "FINAL(1)", "RESET",
       "PERMIT 1", "CAPTURE(33,34)", "INNER_CHECK ok", "identity expected=13,103 actual=13,104",
       "FINAL(1)", "RESET", "PERMIT 1", "CAPTURE(33,34)", "INNER_CHECK ok", "DUP ok",
-      "MEMBER yes", "ACK timeout", "FINAL(1)", "RESET", "BOUND(1,11,101)",
+      "MEMBER yes", "watchdog registered (1,13,103) retained duplicate=43",
+      "ACK reply lost after registration", "ack deadline elapsed", "creator exited",
+      "job terminated and requeried", "SIGNALLED(1)", "FINAL(1)", "RESET", "BOUND(1,11,101)",
       "retained handle query denied", "FINAL(1)"),
      ("first three worker resume calls=0", "fail closed at resume and reclaim suspended worker",
-      "fourth exit unverified", "all four coverage unverified despite clean active count")),
+      "first and second: missing independent identity leaves coverage unverified",
+      "third: watchdog retains handle 43 through independent signalled identity proof",
+      "third: registration verified; reply lost; zero resume; handoff failed despite verified exit",
+      "fourth exit and coverage unverified despite clean active count")),
     (11, "absolute cutoff",
      ("environment start=-152000ms", "case start=0ms", "active phase stalls",
       "t=23000ms close admission", "receipt writer stalls", "t=28000ms deadline",
