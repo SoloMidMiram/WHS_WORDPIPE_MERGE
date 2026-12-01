@@ -35,6 +35,20 @@ See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASE
 
 ## Active narrative roadmap — newest first
 
+### 2026-12-01 — TIME-01 evidence integration
+
+Branch `codex/whs-time01-admission`, PR unassigned at preparation.
+Reviewed evidence head `347fb72cec24632eaf7ca35fe2e4d0d80865378a`,
+base `49748a6a10b096713bc1873db1aaf179912a1721`. The
+[independent review](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7317928266)
+accepted the submitted synthetic scope. The [evidence notes](docs/engineering/time01/README.md)
+correct the public heading-level contract and interpretation of parser,
+staging, CLI and identity observations. The original harness, budget,
+observations and historical pilot artifacts retain their Git identities.
+The repository map was checked and existing evidence routes apply.
+Draft integration awaits exact-head checks and review. The T2 contract
+has a separate decision and T3 requires separate authorization.
+
 ### 2026-12-01 — TIME-01 admission and Context Meter Phase 5B
 
 Branch `codex/whs-time01-admission`, baseline and base

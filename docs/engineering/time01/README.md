@@ -3,14 +3,21 @@
 **READY FOR TEMPORAL CONTRACT REVIEW.** Maintainer admission on 2026-12-01
 assigns slot 1 to T0–T1 under [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46).
 The [independent admission recommendation](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7317259560)
-preceded this admission. This deliverable ends at the T2 proposal.
+preceded this admission. The [independent evidence review](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7317928266)
+accepted T0–T1 within the submitted synthetic scope and requested these
+explanatory corrections. T2 contract review is a separate decision.
 
 ## T0 baseline freeze
 
 Qualified main and source origin are
 [`49748a6a10b096713bc1873db1aaf179912a1721`](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/tree/49748a6a10b096713bc1873db1aaf179912a1721),
 tree `2258e5ee1eef8f16bbe13c7f63200007ecf30a63`. The harness asserted that
-all exercised WHS modules resolve inside that source checkout. Native Windows
+its directly checked WHS imports resolve inside that source checkout.
+The three CLI subprocesses used the parent interpreter with inherited
+environment and current directory. The harness set no subprocess timeout
+and recorded no child import-origin receipt. Child origin is unverified.
+Future authorized replay requires a finite timeout and child-origin receipt
+that binds the interpreter, import path and source revision or wheel digest. Native Windows
 Python 3.11.4 loaded python-dateutil 4.0.0 (`dateutil/parser/__init__.py`),
 six 1.17.0, PyYAML 6.0.4, markdown-it-py 4.3.0, mdurl 0.1.2 and Jinja2 3.1.6.
 These are observed environment versions. [Package requirements](../../../pyproject.toml)
@@ -18,7 +25,7 @@ declare minimums. Installed-wheel replay and cross-version behavior remain unver
 
 | Stage | Pinned source and static contract |
 | --- | --- |
-| Generic Markdown preparation | [Generic adapter](../../../tools/prepare_generic_markdown_chronicle.py#L38) accepts UTF-8 Markdown, defaults to legacy-v1 and heading level 2, skips empty bodies, and stages month headings plus bold dated event bullets. Both modes support configured levels 2–4. Legacy uses regex headings and first ISO-shaped 20xx date in title/body, then first in file, then fixed default. Structural uses the [token and byte-span contract](../../../wordpipe/chronicle/markdown_sections.py#L57), validates ISO calendar days, and distinguishes section, file fallback and default ordering. File fallback scans the whole text. The staging formatter separately requires a calendar day. |
+| Generic Markdown preparation | [Generic adapter](../../../tools/prepare_generic_markdown_chronicle.py#L38) accepts UTF-8 Markdown, defaults to legacy-v1 and heading level 2, skips empty bodies, and stages month headings plus bold dated event bullets. The public legacy prepare path accepts level 2 only. The public structural path accepts unique configured levels 2–6, including through the [runner manifest](../../../tools/run_topic_report.py#L245). Lower-level helper arguments do not define the public contract. Legacy uses regex headings and first ISO-shaped 20xx date in title/body, then first in file, then fixed default. Structural uses the [token and byte-span contract](../../../wordpipe/chronicle/markdown_sections.py#L57), validates ISO calendar days, and distinguishes section, file fallback and default ordering. File fallback scans the whole text. The staging formatter separately requires a calendar day. |
 | Insurance adapter | [Commit, roadmap and digest input routes](../../../tools/prepare_insurancechatbot_chronicle.py#L102) are separate from the generic mode setting. Section routes use first ISO-shaped substring and a fallback. Commit headings carry a commit locator. Only the shared date-selection helper was probed here. |
 | Raw ingestion | [Discovery and per-heading parsing](../../../wordpipe/chronicle/ingest.py#L68) use fuzzy dateutil with `2025-01-01` and accept 2022–2027 in their dateutil paths. Canonical-looking heading fast path at [line 221](../../../wordpipe/chronicle/ingest.py#L221) bypasses both checks. Month headings can provide context. [CLI](../../../wordpipe/chronicle/cli/ingest.py#L69) uses override only when discovery finds no date, warns for override outside the window, and writes complete or partial rejection manifests. |
 | Merge and ordering | [Merge](../../../wordpipe/chronicle/merge.py#L229) accepts normalized headings after shape validation and sorts integer date components. Deduplication keys use accepted date and whitespace-normalized body hash. |
@@ -65,7 +72,7 @@ identity checks. [Full observations](observations.json) bind raw inputs by
 filename, hash and line, and structural events by heading and section spans.
 They retain parser errors, discovery results, rejection records, staged
 headings, merge and index dates, displayed ranges, anchors and uncertainty.
-Run from the repository root with `$env:PYTHONIOENCODING='utf-8'` and
+The original harness invocation ran from the repository root with `$env:PYTHONIOENCODING='utf-8'` and
 `python docs/engineering/time01/characterize.py`. Focused pytest verification
 passed 61 cases across the ingest and merge core, identity, survivor and
 selected synthetic Markdown tests. Initial pytest startup failed because a
@@ -73,12 +80,44 @@ globally auto-loaded aiogram plugin raised `TypeError: unhashable type:
 'FailFast'`. The focused invocation succeeded with
 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`. No corpus runs were used.
 
+### Validation record and fingerprints
+
+The previous task's terminal transcript is the log reference for the
+original invocations. No standalone pytest log was persisted. The harness
+invocation exited 0. The initial pytest call exited 1 before collection
+while auto-loading a global plugin, and the repeat with autoload disabled
+reported 61 passed in 3.22 seconds. The independent review reconciled the
+attachments without executing the harness or pytest.
+
+```powershell
+$env:PYTHONIOENCODING='utf-8'
+python docs/engineering/time01/characterize.py | Set-Content -Encoding utf8 docs/engineering/time01/observations.json
+python -m pytest -q tests/test_pipeline_chronicle.py::TestIngestCore tests/test_pipeline_chronicle.py::TestMergeCore tests/test_phase16_event_identity_characterization.py tests/test_phase17_survivor_verification.py tests/test_md01_markdown_modes.py::test_invalid_yaml_timestamp_is_malformed_frontmatter tests/test_md01_markdown_modes.py::test_byte_accounting_newlines_and_duplicate_headings
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
+python -m pytest -q tests/test_pipeline_chronicle.py::TestIngestCore tests/test_pipeline_chronicle.py::TestMergeCore tests/test_phase16_event_identity_characterization.py tests/test_phase17_survivor_verification.py tests/test_md01_markdown_modes.py::test_invalid_yaml_timestamp_is_malformed_frontmatter tests/test_md01_markdown_modes.py::test_byte_accounting_newlines_and_duplicate_headings
+```
+
+The retained Git blobs match the original submitted commit
+`347fb72cec24632eaf7ca35fe2e4d0d80865378a`. Checkout hashes below describe
+the observed Windows bytes. Git stores LF-normalized bytes. Use the
+appropriate column for attachment verification or Git object verification.
+
+| Artifact | Windows SHA-256 | Git blob SHA-256 |
+| --- | --- | --- |
+| BUDGET.md | `15458e9e5c4ce61a817f919192078baf2c160b16e3d7af89f948f1edee2c6d9f` | `85c3350b92fb76dd3c2085b66cf973634c77a3542c329b5a17bac259193ae872` |
+| characterize.py | `5042ba2736e3c282e5cf82f1f0935e84835731e44c6491f48ebc845b4fcb7c29` | `4a21cc70a2068e989480df197b576ffb2791f48386be596c68b971b71636ff88` |
+| observations.json | `e72c3a7e9e5bce02f5d7391f3081c3d7c341ef3fa48441463b59d34f87ed33c0` | `9887bb5dd19c38c35b698d333aa35d7f3f1e7f016d084e7b8c1d1438ea4611eb` |
+
 In the matrix, staged values carried through ingest, merge and displayed
 index date ranges unless the cell states otherwise. “Assigned” marks the
-fixed default ordering date. Raw dateutil values use the fixed default and
-fuzzy mode before application filtering.
+fixed default ordering date. The dateutil column is a date projection of
+the full returned timestamp. [Observations](observations.json) retain
+`dateutil_default.value` and parser exceptions separately. In particular,
+the explicit range returned `2026-07-16T20:26:00-18:00`, and the conflicting
+expression returned `2026-07-18T20:26:00-16:00`. Those time and offset
+components are parser outputs with no established evidence role.
 
-| Raw expression | dateutil | Raw ingest and display | Legacy preparation and display | Structural preparation and display |
+| Raw expression | dateutil date projection | Raw ingest and display | Legacy preparation and display | Structural preparation and display |
 | --- | --- | --- | --- | --- |
 | Absent | Error | Rejected | 2026-07-16 (assigned) | 2026-07-16 (assigned) |
 | `2026` | 2026-01-01 | 2026-01-01 | 2026-07-16 (assigned) | 2026-07-16 (assigned) |
@@ -103,10 +142,14 @@ fuzzy mode before application filtering.
 
 - The raw heading path accepted invalid `2026-02-30`. Merge and both index
   renderers carried it through. Legacy preparation selected the same string
-  and the staging formatter raised. Structural preparation skipped it and
+  and the staging formatter raised a `ValueError` before raw ingest. The
+  controlled raw-ingest rejection in the invalid named-date case generated
+  a rejection record. Structural preparation skipped the invalid ISO and
   assigned the default. In isolation the single-date helper even stripped
   the last ISO component as though it were a short range, turning the same
-  string into `2026-02-01`. Correct ISO headings used the fast path.
+  string into `2026-02-01`. The same helper truncated valid
+  `2026-07-16` to `2026-07-01` and `2027-12-31` to `2027-12-01`.
+  The observed raw ISO headings kept their full dates via the fast path.
 - Fuzzy input supplied absent year, month or day components. Discovery had
   a narrower candidate grammar than heading parsing. Numeric
   `03/04/2026` became March 4 with no ambiguity diagnostic, while
@@ -120,12 +163,15 @@ fuzzy mode before application filtering.
   through. The CLI accepted the out-of-range partial override `July 2028`,
   assigned July 1 and emitted a warning. Strict absence exited 1 with a
   rejection manifest, and the partial option exited 0 with zero accepted
-  events and a rejection manifest.
+  events, one rejection, a partial rejection manifest, and a normalized
+  document reporting `event_count: 0` and `date: unknown`. No undated event
+  was admitted by that option.
 - Equal date and body collapsed to one survivor. Changing only the accepted
   date kept the source ID stable for the same locator, changed report ID and
-  anchor, and produced two survivors for the same body. This probes fixed
-  locator fields. Editing the original heading text itself can change the
-  source ID, as the builder shows.
+  anchor, and produced two survivors for the same body. Both comparisons held locator
+  fields fixed and used the default legacy identity domain. Structural
+  identity and end-to-end correlation were outside these probes. Editing
+  the original heading text itself can change the source ID.
 
 ## Bounded T2 contract proposal
 
