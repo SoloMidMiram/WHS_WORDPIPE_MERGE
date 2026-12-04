@@ -576,14 +576,30 @@ def test_readiness_evidence_reports_bridge_progress(monkeypatch, tmp_path):
     assert "secret-argument" not in json.dumps(after)
 
 
+@pytest.fixture(scope="session")
+def _slice_b_environment_start():
+    return time.monotonic()
+
+
+@pytest.fixture
+def _slice_b_starts(_slice_b_environment_start):
+    return time.monotonic(), _slice_b_environment_start
+
+
 @pytest.mark.skipif(_POWERSHELL is None or _PYTHON_EXE is None, reason="requires native PowerShell and Python")
-def test_direct_chain_ctrl_c_preserves_terminal_cancellation(isolated_chain):
+def test_direct_chain_ctrl_c_preserves_terminal_cancellation(_slice_b_starts, isolated_chain):
     chain, raw_dir, out_dir = isolated_chain
     ready = raw_dir.parent / "worker-ready"
     (chain.parent / "ingest.py").write_text(
         f"from pathlib import Path\nimport time\nPath({str(ready)!r}).touch()\ntime.sleep(7)\n",
         encoding="utf-8",
     )
+    if os.name == "nt":
+        from windows_slice_b_support import run_windows_case
+        shell = shutil.which("powershell")
+        assert shell is not None
+        run_windows_case(chain, raw_dir, out_dir, shell, _slice_b_starts)
+        return
     # Observe the copied bridge entering main before it attempts worker launch.
     # A marker write failure must not change the bridge's normal behavior.
     bridge_entered = raw_dir.parent / "bridge-entered"
@@ -599,19 +615,11 @@ def test_direct_chain_ctrl_c_preserves_terminal_cancellation(isolated_chain):
         ),
         encoding="utf-8",
     )
-    if os.name == "nt":
-        # Deliver a real Ctrl+C only to the fixture's private, hidden console.
-        shell = shutil.which("powershell")
-        assert shell is not None
-        startup = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=0)
-        options = {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": startup}
-    else:
-        shell = _POWERSHELL
-        options = {"start_new_session": True}
+    shell = _POWERSHELL
     process = subprocess.Popen(
         [shell, "-NoProfile", "-File", str(chain), "-InputDir", str(raw_dir),
          "-OutputDir", str(out_dir), "-AllowPartialIngest"],
-        cwd=raw_dir.parent, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options,
+        cwd=raw_dir.parent, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
     )
     try:
         failure = _await_worker_readiness(process, ready)
@@ -619,18 +627,7 @@ def test_direct_chain_ctrl_c_preserves_terminal_cancellation(isolated_chain):
             failure.update(_readiness_failure_evidence(process, shell, out_dir, bridge_entered))
             pytest.fail(json.dumps(failure, sort_keys=True))
         start = time.monotonic()
-        if os.name == "nt":
-            code = (
-                "import ctypes,time;k=ctypes.WinDLL('kernel32',use_last_error=True);"
-                "k.FreeConsole();"
-                f"assert k.AttachConsole({process.pid}),ctypes.get_last_error();"
-                "assert k.SetConsoleCtrlHandler(None,True),ctypes.get_last_error();"
-                "assert k.GenerateConsoleCtrlEvent(0,0),ctypes.get_last_error();time.sleep(.1)"
-            )
-            subprocess.run([sys.executable, "-S", "-c", code], check=True, timeout=3,
-                           creationflags=subprocess.CREATE_NO_WINDOW)
-        else:
-            os.killpg(process.pid, signal.SIGINT)
+        os.killpg(process.pid, signal.SIGINT)
         stdout, stderr = process.communicate(timeout=5)
         assert process.returncode != 0, stdout + stderr
         assert time.monotonic() - start <= 5

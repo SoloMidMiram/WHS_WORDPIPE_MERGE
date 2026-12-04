@@ -1,6 +1,7 @@
 """Private fixture ownership and worker pre-resume boundary; import-safe offline."""
 
 from contextlib import contextmanager
+from contextlib import ExitStack
 from dataclasses import dataclass
 from hashlib import sha1
 from pathlib import Path
@@ -11,10 +12,17 @@ QUERY = 0x1000
 DUP = 0x0040
 JOB_ASSIGN_QUERY = 0x0005
 JOB_KILL_ON_CLOSE = 0x2000
+READINESS_SECONDS = 6
+SENDER_SECONDS = 3
+CANCELLATION_SECONDS = 5
 
 
 class AdmissionError(OSError):
     pass
+
+
+class CreateRejected(AdmissionError):
+    """CreateProcessW returned FALSE, so this call returned no process."""
 
 
 @dataclass(frozen=True)
@@ -62,6 +70,7 @@ class Watchdog:
         self.proof_gap = False
         self.terminal_end = None
         self.force_used = False
+        self.temporary = set()
         self.job = api.new_job()
         try:
             api.set_limits(self.job, JOB_KILL_ON_CLOSE)
@@ -97,28 +106,33 @@ class Watchdog:
             raise AdmissionError("wrong producer")
         # Split the local copy, so both handles refer to the same kernel object
         # even if the remote producer closes and reuses its handle value.
-        h = self.api.duplicate(producer, borrowed, QUERY | SYNC |
-                               (DUP if p.role in ("root", "bridge") else 0))
+        combined = p.role in ("root", "bridge")
+        h = self.api.duplicate(producer, borrowed, QUERY | SYNC | (DUP if combined else 0))
+        self.temporary.add(h)
         try:
             ident = self.api.identity(h)
             if (ident != expected or any(i.identity == ident for i in self.permits.values())
                     or self.api.signalled(h) or not self.api.member(h, self.job)):
                 raise AdmissionError("unbound live member")
-            if p.role in ("root", "bridge"):
+            if combined:
                 proof = self.api.duplicate(-1, h, QUERY | SYNC)
-                try:
-                    p.child_source = self.api.duplicate(-1, h, DUP)
-                except BaseException:
-                    self.api.close(proof)
-                    raise
+                self.temporary.add(proof)
+                p.child_source = self.api.duplicate(-1, h, DUP)
                 self.api.close(h)
+                self.temporary.remove(h)
                 h = proof
         except BaseException:
-            self.api.close(h)
             self.proof_gap = True
             raise
         p.handle, p.identity, p.state = h, ident, "registered"
+        self.temporary.remove(h)
         return case, token, ident
+
+    def rejected(self, case, token, producer):
+        permit = self.permit(case, token, "creating")
+        if permit.producer != producer:
+            raise AdmissionError("wrong producer")
+        permit.state = "rejected"
 
     def admit_resume(self, acknowledgement):
         case, token, identity = acknowledgement
@@ -156,37 +170,53 @@ class Watchdog:
         for permit in self.permits.values():
             if permit.state == "creating":
                 self.proof_gap = True
-            permit.state = "sealed"
+            if permit.state != "rejected":
+                permit.state = "sealed"
         return True
 
     def close(self):
         if not self.fenced:
             raise AdmissionError("cannot close before terminal transition")
+        failures = []
+        for handle in list(self.temporary):
+            try:
+                self.api.close(handle)
+                self.temporary.remove(handle)
+            except OSError as error:
+                failures.append(error)
         for permit in self.permits.values():
             for field in ("child_source", "handle"):
                 handle = getattr(permit, field)
                 if handle is not None:
-                    self.api.close(handle)
-                    setattr(permit, field, None)
+                    try:
+                        self.api.close(handle)
+                        setattr(permit, field, None)
+                    except OSError as error:
+                        failures.append(error)
         if self.job is not None:
             self.api.close(self.job)
             self.job = None
+        if failures:
+            raise AdmissionError("retained handle release failed") from failures[0]
 
     def verify(self):
-        if not self.fenced or self.proof_gap:
+        self.last_proof = {"empty": False, "covered": False, "exits": 0}
+        if not self.fenced:
             return False
         try:
             total, active = self.api.account(self.job)
-            if active or self.api.member_list(self.job, self.terminal_end) != ():
-                return False
-            if total != len(self.permits):
-                return False
-            for permit in self.permits.values():
-                if (permit.state not in ("resumed", "sealed") or permit.handle is None
-                        or not self.api.signalled(permit.handle)
-                        or self.api.identity(permit.handle) != permit.identity):
-                    return False
-            return self.budget.clock() < self.terminal_end
+            members = self.api.member_list(self.job, self.terminal_end)
+            self.last_proof["empty"] = active == 0 and members == ()
+            bound = [p for p in self.permits.values() if p.state != "rejected"]
+            identities = {p.identity for p in bound if p.handle is not None}
+            self.last_proof["covered"] = not self.proof_gap and total == len(identities) == len(bound)
+            for permit in bound:
+                if (permit.state in ("resumed", "sealed") and permit.handle is not None
+                        and self.api.signalled(permit.handle)
+                        and self.api.identity(permit.handle) == permit.identity):
+                    self.last_proof["exits"] += 1
+            return (self.last_proof["empty"] and self.last_proof["covered"]
+                    and self.last_proof["exits"] == len(bound) and self.budget.clock() < self.terminal_end)
         except OSError:
             return False
 
@@ -210,8 +240,10 @@ class Capture:
 
 
 @contextmanager
-def worker_interposition(backend, handoff):
+def worker_interposition(backend, handoff, resumed=None):
     original_api, original_resume = backend._winapi, backend.resume
+    if isinstance(original_api, Capture):
+        raise AdmissionError("worker observer already installed")
     proxy = Capture(original_api)
     consumed = False
 
@@ -227,7 +259,10 @@ def worker_interposition(backend, handoff):
             handoff(pair[0], pair[2])
         except Exception as exc:
             raise AdmissionError("worker handoff failed") from exc
-        return original_resume(thread)
+        result = original_resume(thread)
+        if resumed is not None:
+            resumed()
+        return result
 
     try:
         backend._winapi, backend.resume = proxy, resume
@@ -259,9 +294,15 @@ class Launcher:
         token = self.channel.begin(role, self.creator)
         flags = 0x80000 | 0x4 | (0x10 if role == "root" else 0x08000000)
         # Attribute storage owns temporary writer copies through CreateProcess.
-        with self.api.attributes(job_list=(self.job,), stdio=tuple(inherited_stdio)) as attrs:
-            process, thread = self.api.create_suspended(command, attrs, flags, hidden=True)
-        try:
+        with ExitStack() as handles:
+            with self.api.attributes(job_list=(self.job,), stdio=tuple(inherited_stdio)) as attrs:
+                try:
+                    process, thread = self.api.create_suspended(command, attrs, flags, hidden=True)
+                except CreateRejected:
+                    self.channel.rejected(self.channel.case, token, self.creator)
+                    raise
+                handles.callback(self.api.close, process)
+                handles.callback(self.api.close, thread)
             identity = self.api.identity(process)
             if not self.api.member(process, self.job):
                 raise AdmissionError("missing creation-time association")
@@ -271,9 +312,6 @@ class Launcher:
             self.api.resume(thread)
             self.channel.resumed(self.channel.case, token)
             return identity
-        finally:
-            self.api.close(thread)
-            self.api.close(process)
 
 
 class DeadlineOwner:
@@ -285,14 +323,19 @@ class DeadlineOwner:
         self.stop_at = None
         self.terminal = False
 
-    def tick(self, watchdog_alive, done=False):
+    def tick(self, watchdog_alive, done=False, receipt_committed=False, owners_exited=False):
         if self.terminal:
-            return "sealed"
+            return self.terminal
+        if (self.stop_at is not None and receipt_committed and owners_exited
+                and self.budget.clock() < self.stop_at):
+            self.terminal = "sealed"
+            self.control.fence_output()
+            return self.terminal
         if self.stop_at is None and (not watchdog_alive or done or self.budget.active() == 0):
             self.stop_at = self.budget.cleanup_end()
             self.control.request_stop()
         if not watchdog_alive or (self.stop_at is not None and self.budget.clock() >= self.stop_at):
-            self.terminal = True
+            self.terminal = "blocked"
             self.control.fence_output()
             self.control.force_lane_stop()
             return "blocked"
@@ -314,6 +357,7 @@ class NativeHandles:
             "SetInformationJobObject": (w.BOOL, handle, c.c_int, ptr, uint),
             "QueryInformationJobObject": (w.BOOL, handle, c.c_int, ptr, uint, ptr),
             "GetProcessId": (uint, handle),
+            "GetExitCodeProcess": (w.BOOL, handle, ptr),
             "GetProcessTimes": (w.BOOL, handle, ptr, ptr, ptr, ptr),
             "IsProcessInJob": (w.BOOL, handle, handle, ptr),
             "DuplicateHandle": (w.BOOL, handle, handle, handle, ptr, uint, w.BOOL, uint),
@@ -509,10 +553,496 @@ class NativeLauncher(NativeHandles):
                                                                key=lambda kv: kv[0].upper()))
         block = c.create_unicode_buffer(environment + "\0\0")
         line = c.create_unicode_buffer(subprocess.list2cmdline(command.argv))
-        self.checked(self.CreateProcessW(command.application, line, None, None, True, flags | 0x400,
-                                         block, command.cwd, c.byref(extra), c.byref(info)))
+        if not self.CreateProcessW(command.application, line, None, None, True, flags | 0x400,
+                                   block, command.cwd, c.byref(extra), c.byref(info)):
+            raise CreateRejected(c.get_last_error(), "creation rejected")
         return info.process, info.thread
 
     def resume(self, thread):
         if self.ResumeThread(thread) != 1:
             raise AdmissionError("unexpected suspended thread state")
+
+
+class Mailbox:
+    """One writer per side. Every bounded frame authenticates the case, role and sequence."""
+
+    def __init__(self, directory, case, role, key, budget):
+        self.directory, self.case, self.role = Path(directory), case, role
+        self.key, self.budget, self.sequence = key, budget, 0
+
+    def path(self, side):
+        return self.directory / f"{self.role}-{self.sequence}-{side}"
+
+    def signature(self, side, payload):
+        import hmac
+        data = f"{self.case}|{self.role}|{self.sequence}|{side}|{payload}".encode("ascii")
+        return hmac.digest(self.key, data, "sha256").hex()
+
+    def publish(self, side, payload):
+        if len(payload) > 400:
+            raise AdmissionError("frame oversized")
+        target = self.path(side)
+        staging = target.with_suffix(".tmp")
+        with staging.open("xb") as stream:
+            stream.write((self.signature(side, payload) + " " + payload).encode("ascii"))
+        # Windows rename fails if the destination already exists.
+        staging.rename(target)
+
+    def read(self, side):
+        import hmac
+        try:
+            with self.path(side).open("rb") as stream:
+                frame = stream.read(513)
+        except FileNotFoundError:
+            return None
+        if len(frame) > 512:
+            raise AdmissionError("frame oversized")
+        mac, _, payload = frame.decode("ascii").partition(" ")
+        if not hmac.compare_digest(mac, self.signature(side, payload)):
+            raise AdmissionError("channel authentication failed")
+        return payload
+
+    def call(self, operation, *values):
+        import time
+        self.sequence += 1
+        self.budget.require()
+        self.publish("req", " ".join(map(str, (operation, *values))))
+        while True:
+            self.budget.require()
+            answer = self.read("ack")
+            if answer is not None:
+                return answer
+            time.sleep(.005)
+
+
+class SupervisorChannel:
+    def __init__(self, mailbox):
+        self.mailbox, self.case = mailbox, mailbox.case
+
+    def begin(self, role, creator):
+        return int(self.mailbox.call("begin", role))
+
+    def register(self, case, token, producer, borrowed, expected):
+        reply = self.mailbox.call("bind", token, borrowed, *expected)
+        if tuple(map(int, reply.split())) != (token, *expected):
+            raise AdmissionError("registration reply mismatch")
+        return case, token, expected
+
+    def admit_resume(self, acknowledgement):
+        case, token, identity = acknowledgement
+        reply = self.mailbox.call("admit", token, *identity)
+        if tuple(map(int, reply.split())) != (token, *identity):
+            raise AdmissionError("resume reply mismatch")
+        return acknowledgement
+
+    def resumed(self, case, token):
+        if self.mailbox.call("resumed", token) != "ok":
+            raise AdmissionError("resume result missing")
+
+    def rejected(self, case, token, creator):
+        self.mailbox.call("rejected", token)
+
+
+def _serve(box, owner, supervisor):
+    request = box.read("req")
+    if request is None:
+        return
+    op, *args = request.split()
+    role = box.role
+    allowed = {"supervisor": ("root", "sender"), "root": ("bridge",), "bridge": ("worker",)}
+    if role == "supervisor":
+        producer = supervisor
+    else:
+        matches = [p for p in owner.permits.values() if p.role == role and p.child_source]
+        if len(matches) != 1 or matches[0].state != "resumed":
+            # The producer can reach its entry gate before its parent's reply.
+            return
+        producer = matches[0].child_source
+    if op == "entry" and role == "bridge" and not args:
+        result = "go"
+    elif op == "status" and role == "supervisor" and args in (["root"], ["sender"]):
+        permit, = [p for p in owner.permits.values() if p.role == args[0]]
+        if not owner.api.signalled(permit.handle):
+            result = "running"
+        else:
+            code = owner.api.w.DWORD()
+            owner.api.checked(owner.api.GetExitCodeProcess(permit.handle, owner.api.c.byref(code)))
+            result = str(code.value)
+    elif op == "begin" and len(args) == 1 and args[0] in allowed[role]:
+        if any(p.role == args[0] for p in owner.permits.values()):
+            raise AdmissionError("duplicate launch")
+        result = str(owner.begin(args[0], producer))
+    else:
+        token, *fields = map(int, args)
+        permit = owner.permits[token]
+        if permit.producer != producer or permit.role not in allowed[role]:
+            raise AdmissionError("invalid producer lineage")
+        if op == "bind" and len(fields) == 3:
+            handle, *identity = fields
+            owner.register(owner.case, token, producer, handle, tuple(identity))
+            result = " ".join(map(str, (token, *identity)))
+        elif op == "admit" and len(fields) == 2:
+            owner.admit_resume((owner.case, token, tuple(fields)))
+            result = " ".join(map(str, (token, *fields)))
+        elif op == "resumed" and not fields:
+            owner.resumed(owner.case, token)
+            result = "ok"
+        elif op == "rejected" and not fields:
+            owner.rejected(owner.case, token, producer)
+            result = "ok"
+        else:
+            raise AdmissionError("unsupported operation")
+    box.publish("ack", result)
+    box.sequence += 1
+
+
+def _bridge_execute(execute, argv, policy, budget, box):
+    import wordpipe.execution as execution
+    import wordpipe._execution_windows as backend
+    root = Path(__file__).resolve().parents[1]
+    verify_origin(execution, root / "wordpipe/execution.py", "d2ea6993ab8a9ee80b0c40d39ec4bbaff5388843")
+    verify_origin(backend, root / "wordpipe/_execution_windows.py", "1d04208fbd1dfe2953b4fefa48fda14d7a23f2c8")
+    if execute is not execution.execute:
+        raise AdmissionError("unexpected execution binding")
+    api = NativeHandles()
+    channel = SupervisorChannel(box)
+    token = channel.begin("worker", None)
+
+    def handoff(handle, pid):
+        identity = api.identity(handle)
+        if identity[0] != pid:
+            raise AdmissionError("worker identity mismatch")
+        ack = channel.register(box.case, token, None, handle, identity)
+        channel.admit_resume(ack)
+        budget.require()
+
+    with worker_interposition(backend, handoff, lambda: channel.resumed(box.case, token)):
+        return execute(argv, policy)
+
+
+def _bridge_gate(directory):
+    import hashlib
+    import os
+    import sys
+    import time
+    if hashlib.sha256(Path(sys.argv[0]).read_bytes()).hexdigest() != os.environ.pop("WHS_FIXTURE_DIGEST"):
+        raise AdmissionError("loaded bridge bytes mismatch")
+    case, start, environment, key = os.environ.pop("WHS_FIXTURE_BRIDGE").split(":")
+    budget = Budget(time.monotonic, float(start), float(environment))
+    box = Mailbox(directory, case, "bridge", bytes.fromhex(key), budget)
+    if box.call("entry") != "go":
+        raise AdmissionError("bridge entry denied")
+    return budget, box
+
+
+def _instrument(chain, directory, case, root_key):
+    import hashlib
+    helper_dir = Path(__file__).resolve().parent
+    bridge = chain.with_name("execute_stage.py")
+    source = bridge.read_text(encoding="utf-8")
+    data = source.encode()
+    digest = sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+    if digest != "25146b9fcd63862508821eaa895adec5e80f487e":
+        raise AdmissionError("copied bridge origin mismatch")
+    entry = "def main() -> int:\n"
+    execute = "result = execute(argv, policy)"
+    if source.count(entry) != 1 or source.count(execute) != 1:
+        raise AdmissionError("copied bridge binding mismatch")
+    source = source.replace(entry, entry +
+        f"    sys.path.insert(0, {str(helper_dir)!r})\n"
+        "    import windows_slice_b_support as fixture\n"
+        f"    if Path(fixture.__file__).resolve() != Path({str(Path(__file__).resolve())!r}):\n"
+        "        raise OSError('fixture support origin mismatch')\n"
+        f"    budget, box = fixture._bridge_gate({str(directory)!r})\n"
+        f"    sys.path.insert(0, {str(helper_dir.parent)!r})\n")
+    bridge.write_bytes(source.replace(execute, "result = fixture._bridge_execute(execute, argv, policy, budget, box)").encode())
+    # Ctrl+C can interrupt PowerShell waits. The watchdog retains the bridge
+    # independently as soon as its original creator supplies a valid handle.
+    ps = r'''
+$script:whsSeq = 0
+function Invoke-WHSFrame([string]$body) {
+    $script:whsSeq++
+    $seq = $script:whsSeq
+    $mac = [Security.Cryptography.HMACSHA256]::new()
+    $mac.Key = [Convert]::FromBase64String('KEY')
+    $ascii = [Text.Encoding]::ASCII
+    $prefix = 'CASE|root|' + $seq + '|'
+    $dir = 'DIRECTORY'
+    try {
+        $digest = [BitConverter]::ToString($mac.ComputeHash($ascii.GetBytes($prefix + 'req|' + $body))).Replace('-','').ToLowerInvariant()
+        $path = [IO.Path]::Combine($dir, "root-$seq-req")
+        [IO.File]::WriteAllText($path + '.tmp', $digest + ' ' + $body, $ascii)
+        [IO.File]::Move($path + '.tmp', $path)
+        $ack = [IO.Path]::Combine($dir, "root-$seq-ack")
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while (-not [IO.File]::Exists($ack)) {
+            if ($timer.ElapsedMilliseconds -ge 25000) { throw 'Fixture admission timeout' }
+            [Threading.Thread]::Sleep(5)
+        }
+        if ([IO.FileInfo]::new($ack).Length -gt 512) { throw 'Fixture frame oversized' }
+        $parts = [IO.File]::ReadAllText($ack, $ascii).Split(@(' '), 2)
+        $check = [BitConverter]::ToString($mac.ComputeHash($ascii.GetBytes($prefix + 'ack|' + $parts[1]))).Replace('-','').ToLowerInvariant()
+        if ($check -cne $parts[0]) { throw 'Fixture frame authentication failed' }
+        return $parts[1]
+    } finally { $mac.Dispose() }
+}
+$whsToken = [int](Invoke-WHSFrame 'begin bridge')
+$bridge = [Diagnostics.Process]::Start($startInfo)
+$whsIdentity = "$($bridge.Id) $($bridge.StartTime.ToUniversalTime().ToFileTimeUtc())"
+$whsAck = "$whsToken $whsIdentity"
+if ((Invoke-WHSFrame "bind $whsToken $($bridge.Handle.ToInt64()) $whsIdentity") -cne $whsAck) { throw 'Fixture registration mismatch' }
+if ((Invoke-WHSFrame "admit $whsAck") -cne $whsAck) { throw 'Fixture gate mismatch' }
+if ((Invoke-WHSFrame "resumed $whsToken") -cne 'ok') { throw 'Fixture gate lost' }
+'''
+    import base64
+    ps = ps.replace("KEY", base64.b64encode(root_key).decode()).replace("CASE", case)
+    ps = ps.replace("DIRECTORY", str(directory).replace("'", "''"))
+    mark = "$bridge = [Diagnostics.Process]::Start($startInfo)"
+    source = chain.read_text(encoding="utf-8-sig")
+    if source.count(mark) != 1:
+        raise AdmissionError("copied PowerShell binding mismatch")
+    chain.write_text(source.replace(mark, ps), encoding="utf-8-sig")
+    return hashlib.sha256(bridge.read_bytes()).hexdigest()
+
+
+def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_key, shared, root_key):
+    import hashlib
+    import msvcrt
+    import os
+    import signal
+    import sys
+    import threading
+    import time
+    from collections import deque
+    job, stopped, done, _, heartbeat, _, supervisor_signals = shared
+    signal.signal(signal.SIGINT, lambda *_: setattr(supervisor_signals, "value", 1))
+    budget = Budget(time.monotonic, *starts)
+    api = NativeLauncher()
+    box = Mailbox(directory, case, "supervisor", key, budget)
+    def pulse():
+        heartbeat.value = time.monotonic()
+        budget.require()
+        if stopped.value:
+            raise AdmissionError("controller stopped")
+    try:
+        directory.mkdir()
+        manifest_digest = _instrument(chain, directory, case, root_key)
+        if hashlib.sha256(chain.with_name("execute_stage.py").read_bytes()).hexdigest() != manifest_digest:
+            raise AdmissionError("instrumented bridge changed")
+        while not job.value:
+            pulse()
+            time.sleep(.005)
+        launcher = Launcher(api, SupervisorChannel(box), None, job.value)
+        env = os.environ.copy()
+        env["WHS_FIXTURE_DIGEST"] = manifest_digest
+        env["WHS_FIXTURE_BRIDGE"] = ":".join(map(str, (case, *starts, bridge_key.hex())))
+        cwd = str(raw.parent)
+        argv = (shell, "-NoProfile", "-File", str(chain), "-InputDir", str(raw),
+                "-OutputDir", str(output), "-AllowPartialIngest")
+        # Drain continuously. Never retain more than one bounded tail per stream.
+        with ExitStack() as stack:
+            null = stack.enter_context(open(os.devnull, "rb"))
+            stdio = [msvcrt.get_osfhandle(null.fileno())]
+            readers = []
+            for _ in range(2):
+                read_fd, write_fd = os.pipe()
+                reader = stack.enter_context(os.fdopen(read_fd, "rb", buffering=0))
+                writer = stack.enter_context(os.fdopen(write_fd, "wb", buffering=0))
+                stdio.append(msvcrt.get_osfhandle(writer.fileno()))
+                tail = deque(maxlen=2048)
+                def drain(stream=reader, buffer=tail):
+                    while chunk := stream.read(4096):
+                        buffer.extend(chunk)
+                thread = threading.Thread(target=drain, daemon=True)
+                thread.start()
+                readers.append((writer, thread))
+            root = launcher.launch("root", Command(shell, argv, cwd, env), stdio)
+            budget.require(READINESS_SECONDS)
+            limit = time.monotonic() + READINESS_SECONDS
+            while not (raw.parent / "worker-ready").exists():
+                pulse()
+                if time.monotonic() >= limit or box.call("status", "root") != "running":
+                    raise AdmissionError("readiness failed")
+                time.sleep(.01)
+            start = time.monotonic()
+            budget.require(CANCELLATION_SECONDS)
+            sender = ("import ctypes,time;k=ctypes.WinDLL('kernel32',use_last_error=True);"
+                      "k.FreeConsole();"
+                      f"assert k.AttachConsole({root[0]});"
+                      "assert k.SetConsoleCtrlHandler(None,True);"
+                      "assert k.GenerateConsoleCtrlEvent(0,0);time.sleep(.1)")
+            launcher.launch("sender", Command(sys.executable, (sys.executable, "-S", "-c", sender),
+                                              cwd, os.environ.copy()), stdio)
+            for role, seconds in (("sender", SENDER_SECONDS), ("root", CANCELLATION_SECONDS)):
+                while True:
+                    pulse()
+                    status = box.call("status", role)
+                    if time.monotonic() - start > seconds:
+                        raise AdmissionError("cancellation deadline expired")
+                    if status != "running":
+                        if (role == "sender") != (status == "0"):
+                            raise AdmissionError("unexpected process exit")
+                        break
+                    time.sleep(.01)
+            for writer, _ in readers:
+                writer.close()
+            for _, thread in readers:
+                thread.join(budget.active())
+                if thread.is_alive():
+                    raise AdmissionError("stream drain stalled")
+        if supervisor_signals.value:
+            raise AdmissionError("signal reached supervisor")
+        _assert_cancelled(output)
+        done.value = 1
+    finally:
+        if job.value:
+            api.close(job.value)
+
+
+def _watchdog(supervisor_handle, directory, case, starts, keys, shared):
+    import signal
+    import time
+    job_copy, stop, done, receipt, heartbeat, terminal_at, _ = shared
+    signals = []
+    signal.signal(signal.SIGINT, lambda *_: signals.append(True))
+    budget = Budget(time.monotonic, *starts)
+    api = NativeHandles()
+    supervisor = supervisor_handle.detach()
+    owner = None
+    try:
+        budget.require()
+        if stop.value:
+            raise AdmissionError("lane already closed")
+        owner = Watchdog(case, budget, api)
+        boxes = [Mailbox(directory, case, role, key, budget) for role, key in keys.items()]
+        for box in boxes:
+            box.sequence = 1
+        job_copy.value = api.duplicate(-1, owner.job, JOB_ASSIGN_QUERY, supervisor)
+        while not stop.value and not done.value:
+            budget.require()
+            if api.signalled(supervisor) or signals:
+                raise AdmissionError("creator lost")
+            if heartbeat.value and time.monotonic() - heartbeat.value > 3:
+                raise AdmissionError("creator heartbeat expired")
+            for box in boxes:
+                _serve(box, owner, supervisor)
+            time.sleep(.002)
+        owner.fence()
+        terminal_at.value = owner.terminal_end
+        if not done.value or not api.wait_until(supervisor, owner.terminal_end):
+            raise AdmissionError("creator did not finish")
+        if {p.role for p in owner.permits.values()} != {"root", "sender", "bridge", "worker"}:
+            raise AdmissionError("incomplete chain registration")
+        if not owner.verify() or signals:
+            raise AdmissionError("independent cleanup proof failed")
+        owner.close()
+        if time.monotonic() >= owner.terminal_end:
+            raise AdmissionError("terminal deadline expired")
+        receipt.value = 1
+    except BaseException:
+        if owner is not None and owner.job is not None:
+            owner.fence()
+            terminal_at.value = owner.terminal_end
+            try:
+                proven = owner.reclaim(supervisor) and owner.verify()
+            finally:
+                owner.close()
+            receipt.value = -2 if proven else -1
+        raise
+    finally:
+        api.close(supervisor)
+
+
+def _assert_cancelled(output):
+    import json
+    summary = json.loads((output / "run.json").read_text(encoding="utf-8"))
+    if summary["status"] != "failed" or summary["stages"][2]["status"] != "not_run":
+        raise AdmissionError("later-stage suppression failed")
+    stage, = (output / "exec-01").rglob("*.json")
+    terminal = json.loads(stage.read_text(encoding="utf-8"))
+    if terminal["outcome"] != "cancelled" or terminal["cleanup"] != "verified":
+        raise AdmissionError("cancelled terminal proof missing")
+
+
+def run_windows_case(chain, raw, output, shell, starts):
+    """Controller stays outside the fixture console and never services a participant RPC."""
+    import multiprocessing as mp
+    from multiprocessing.reduction import DupHandle
+    import secrets
+    import threading
+    import time
+    budget = Budget(time.monotonic, *starts)
+    budget.require()
+    context = mp.get_context("spawn")
+    directory = raw.parent / "ownership"
+    case = secrets.token_hex(16)
+    keys = {role: secrets.token_bytes(32) for role in ("supervisor", "root", "bridge")}
+    job, stop, done, receipt = [context.RawValue(kind, 0) for kind in ("Q", "B", "B", "i")]
+    heartbeat, terminal_at = [context.RawValue("d", 0) for _ in range(2)]
+    shared = (job, stop, done, receipt, heartbeat, terminal_at, context.RawValue("B", 0))
+    supervisor = context.Process(target=_supervisor, args=(
+        chain, raw, output, shell, directory, case, starts, keys["supervisor"], keys["bridge"], shared,
+        keys["root"]), daemon=True)
+    processes = []
+    initialized = threading.Event()
+    startup_failed = threading.Event()
+
+    def start_participant(process):
+        budget.require()
+        if stop.value:
+            raise AdmissionError("lane closed during startup")
+        process.start()
+        processes.append(process)
+        if stop.value:
+            process.terminate()
+            raise AdmissionError("late participant")
+
+    def bootstrap():
+        try:
+            start_participant(supervisor)
+            handle = DupHandle(supervisor.sentinel, 1 | QUERY | SYNC | DUP)
+            watchdog = context.Process(target=_watchdog, args=(handle, directory, case, starts, keys, shared),
+                                       daemon=True)
+            start_participant(watchdog)
+        except BaseException:
+            startup_failed.set()
+        finally:
+            initialized.set()
+    class Control:
+        def request_stop(self):
+            stop.value = 1
+        def fence_output(self):
+            pass  # The controller accepts a receipt only on the sealed transition.
+        def force_lane_stop(self):
+            for process in tuple(processes):
+                if process.is_alive():
+                    process.terminate()
+    control = Control()
+    controller = DeadlineOwner(budget, control)
+    thread = threading.Thread(target=bootstrap, daemon=True)
+    try:
+        thread.start()
+        while True:
+            if terminal_at.value:
+                cut = terminal_at.value
+                controller.stop_at = cut if controller.stop_at is None else min(controller.stop_at, cut)
+            alive = not initialized.is_set() or (not startup_failed.is_set() and processes[-1].is_alive())
+            exited = initialized.is_set() and len(processes) == 2 and all(p.exitcode == 0 for p in processes)
+            state = controller.tick(alive, bool(done.value), receipt.value == 1, exited)
+            if state == "sealed":
+                return
+            if state == "blocked" or receipt.value < 0:
+                raise AdmissionError("fixture blocked; independent ownership receipt failed")
+            time.sleep(.005)
+    finally:
+        control.request_stop()
+        control.force_lane_stop()
+        deadline = min(controller.stop_at or budget.cleanup_end(), budget.end)
+        thread.join(max(0, deadline - time.monotonic()))
+        if thread.is_alive():
+            raise AdmissionError("isolate runner; bootstrap exit unverified")
+        for process in processes:
+            process.join(max(0, deadline - time.monotonic()))
+            if process.exitcode is None:
+                raise AdmissionError("isolate runner; participant exit unverified")
+            process.close()
