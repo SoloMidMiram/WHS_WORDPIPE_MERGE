@@ -47,6 +47,7 @@ class Permit:
     handle: object = None
     identity: tuple = ()
     resume_uncertain: bool = False
+    child_source: object = None
 
 
 class Watchdog:
@@ -74,6 +75,11 @@ class Watchdog:
         self.budget.require()
         if self.fenced:
             raise AdmissionError("case closed")
+        if role in ("bridge", "worker"):
+            parent_role = {"bridge": "root", "worker": "bridge"}[role]
+            if not any(parent.role == parent_role and parent.child_source == producer
+                       and producer is not None for parent in self.permits.values()):
+                raise AdmissionError("missing retained producer")
         token = len(self.permits) + 1
         self.permits[token] = Permit(role, producer)
         return token
@@ -89,12 +95,24 @@ class Watchdog:
         p = self.permit(case, token, "creating")
         if p.producer != producer:
             raise AdmissionError("wrong producer")
-        h = self.api.duplicate(producer, borrowed, QUERY | SYNC)
+        # Split the local copy, so both handles refer to the same kernel object
+        # even if the remote producer closes and reuses its handle value.
+        h = self.api.duplicate(producer, borrowed, QUERY | SYNC |
+                               (DUP if p.role in ("root", "bridge") else 0))
         try:
             ident = self.api.identity(h)
             if (ident != expected or any(i.identity == ident for i in self.permits.values())
                     or self.api.signalled(h) or not self.api.member(h, self.job)):
                 raise AdmissionError("unbound live member")
+            if p.role in ("root", "bridge"):
+                proof = self.api.duplicate(-1, h, QUERY | SYNC)
+                try:
+                    p.child_source = self.api.duplicate(-1, h, DUP)
+                except BaseException:
+                    self.api.close(proof)
+                    raise
+                self.api.close(h)
+                h = proof
         except BaseException:
             self.api.close(h)
             self.proof_gap = True
@@ -130,7 +148,7 @@ class Watchdog:
             self.proof_gap = True
             return False
         self.api.terminate_job(self.job)
-        for creator in {p.producer for p in self.permits.values()} - {supervisor}:
+        for creator in (p.handle for p in self.permits.values() if p.child_source is not None):
             if not self.api.wait_until(creator, self.terminal_end):
                 self.proof_gap = True
                 return False
@@ -140,6 +158,19 @@ class Watchdog:
                 self.proof_gap = True
             permit.state = "sealed"
         return True
+
+    def close(self):
+        if not self.fenced:
+            raise AdmissionError("cannot close before terminal transition")
+        for permit in self.permits.values():
+            for field in ("child_source", "handle"):
+                handle = getattr(permit, field)
+                if handle is not None:
+                    self.api.close(handle)
+                    setattr(permit, field, None)
+        if self.job is not None:
+            self.api.close(self.job)
+            self.job = None
 
     def verify(self):
         if not self.fenced or self.proof_gap:
