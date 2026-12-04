@@ -4,9 +4,12 @@ import hashlib
 import json
 import lzma
 import os
+import re
+
+import pytest
 from pathlib import Path
 
-from time01_option_a.review_harness import canonical, digest, ordering, run
+from time01_option_a.review_harness import canonical, digest, evaluate_case, run
 
 
 def check_history(gold):
@@ -28,6 +31,15 @@ def check_history(gold):
 
 
 def test_frozen_option_a():
+    names = ("TIME01_SCRATCH", "TIME01_CANDIDATE", "TIME01_LEDGER", "TIME01_C24_PROOF")
+    if not any(k.startswith("TIME01_") for k in os.environ):
+        pytest.skip("private TIME-01 qualification requires explicit inputs")
+    if not all(os.environ.get(name) for name in names):
+        pytest.fail("incomplete TIME-01 qualification environment")
+    if not re.fullmatch("[0-9a-f]{40}", os.environ["TIME01_CANDIDATE"]):
+        pytest.fail("invalid candidate commit")
+    if not Path(os.environ["TIME01_LEDGER"]).is_file() or not Path(os.environ["TIME01_C24_PROOF"]).is_dir():
+        pytest.fail("missing historical proof input")
     root=Path(os.environ["TIME01_SCRATCH"])
     root.mkdir()
     path=Path(__file__).with_name("time01_option_a")/"fixtures.json"
@@ -75,8 +87,10 @@ def test_frozen_option_a():
         assert actual==expected,label
         assert status==terminal,label
         assert all(o["publication_eligible"] is False for o in actual)
-        if status["view"] is not None:
-            assert ordering(actual,row)==status["view"]
+        repeated, comparison = evaluate_case(json.loads(before), json.loads(canonical(policies[row["policy"]])))
+        assert repeated == actual, label
+        if status["receipt_count"]:
+            assert comparison == status, label
         for name,value in prior.items():
             assert (scratch/name).read_bytes()==value.encode()
         assert sorted(p.name for p in scratch.iterdir())==sorted([*prior]+(["receipt.json"] if status["receipt_count"] else []))

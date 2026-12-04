@@ -60,13 +60,13 @@ def evaluate(original, policy, role="unknown", *, verified=True, locator=0):
     if not expr:
         out.update(shape="absent",knowledge="unknown",validation="absent",state="R",diagnostics=["MISSING_EVENT_DATE"])
         return out
-    if re.fullmatch(ISO,expr):
-        return single(expr)
-    if role=="recorded" and "T" in expr and policy["field"].startswith("registered commit"):
+    if role=="recorded" and policy["field"].startswith("registered commit"):
         m=re.fullmatch(r"("+ISO+r")T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]{1,9})?(Z|[+-]([0-9]{2}):([0-9]{2}))",expr)
         if m and valid(m[1]) and int(m[2])<24 and max(int(m[3]),int(m[4]))<60 and (m[5]=="Z" or (int(m[6]),int(m[7]))<=(14,0) and int(m[7])<60):
             return finish("A","valid",supplied=expr,precision="timestamp",bounds=[m[1],m[1]])
         return finish("R","invalid","INVALID_CALENDAR",expr,"timestamp")
+    if re.fullmatch(ISO,expr):
+        return single(expr)
     pair=re.fullmatch("("+ISO+") (to|or) ("+ISO+")",expr)
     short=re.fullmatch("("+MONTH+r") ([0-9]{1,2}), ([0-9]{4})–([0-9]{1,2})",expr,re.I|re.ASCII)
     if pair or short:
