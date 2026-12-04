@@ -20,7 +20,7 @@ def valid(value):
     return True
 
 
-def evaluate(original, policy, role="unknown", *, verified=True, locator=0):
+def evaluate(original, policy, role="unknown", *, verified=True, locator=0, assignment=False):
     expr = original.strip(" \t")
     out = dict(expression=original, semantic_role=role, occurrence=None, locator=locator,
                shape="single", supplied="", precision="none", knowledge="unresolved",
@@ -80,6 +80,8 @@ def evaluate(original, policy, role="unknown", *, verified=True, locator=0):
         supplied=first+("/" if kind=="to" else "|")+last
         if not all(map(valid,(first,last))):
             return finish("R","invalid","INVALID_CALENDAR",supplied)
+        if assignment:
+            return finish("H","valid","UNSUPPORTED_ASSIGNMENT",supplied)
         if kind=="or":
             if first!=last:
                 return finish("H","ambiguous","CONFLICTING_DATES",supplied)

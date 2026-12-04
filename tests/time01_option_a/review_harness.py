@@ -61,6 +61,22 @@ def admit(case, policy):
             raise ValueError(code + ":TOPIC_YEAR_EXCLUDED")
 
 
+def inside_fence(data, offset):
+    """Track Markdown fences from the beginning of the verified snapshot file."""
+    fence = None
+    for line in data[:offset].split(b"\n")[:-1]:
+        marker = re.fullmatch(rb" {0,3}(`{3,}|~{3,})(.*)", line.removesuffix(b"\r"))
+        if not marker:
+            continue
+        run, tail = marker.groups()
+        if fence is None:
+            if run.startswith(b"~") or b"`" not in tail:
+                fence = run
+        elif run.startswith(fence) and not tail.strip(b" \t"):
+            fence = None
+    return fence is not None
+
+
 def bind(case,record,policy):
     data = case["sources"][record["path"]].encode()
     entry = next(v for v in case["snapshot"] if v["path"] == record["path"])
@@ -69,6 +85,8 @@ def bind(case,record,policy):
     candidate = text(data, record["candidate"]).encode()
     start, end = record["candidate"]
     adapter = case["adapter"]
+    if adapter != "synthetic-expression-a1" and inside_fence(data, start):
+        return data, "", "unknown", False
     if adapter in {"raw-heading-a1", "insurance-commit-a1"} and (
         (start and data[start-1:start] != b"\n") or not re.match(rb"(?:\r?\n|$)", data[end:])
     ):
@@ -106,15 +124,7 @@ def bind(case,record,policy):
                 field = record["field"]
                 if not field or not start + len(heading) < low <= field[0] <= field[1] <= high <= end:
                     return data, "", role, False
-                before = data[start:field[0]].splitlines()
-                fence = None
-                for line in before:
-                    marker = re.match(rb" {0,3}(`{3,}|~{3,})(.*)", line)
-                    if marker and fence is None:
-                        fence = marker[1]
-                    elif marker and marker[1].startswith(fence or b"!") and not marker[2].strip():
-                        fence = None
-                if fence or data[field[0]-1:field[0]] != b"\n" or not re.match(rb"(?:\r?\n|$)", data[field[1]:]):
+                if inside_fence(data, field[0]) or data[field[0]-1:field[0]] != b"\n" or not re.match(rb"(?:\r?\n|$)", data[field[1]:]):
                     return data, "", role, False
             else:
                 value, sep, title = m[2].partition(b" | ")
@@ -176,7 +186,7 @@ def field_result(case,record,i,policy):
             a,b=ref["field"]
             if method == "period" and (case["adapter"] != "raw-heading-a1" or not re.fullmatch(MONTH + r" [0-9]{4}", value, re.I | re.ASCII)):
                 return evaluate(expr,policy,verified=False,locator=i)
-            if "\n" in field or "\r" in field or field!=prefix+value or ref["value"]!=[a+len(prefix),b] or (a and data[a-1:a]!=b"\n") or not re.match(rb"(?:\r?\n|$)",data[b:]):
+            if inside_fence(data, a) or "\n" in field or "\r" in field or field!=prefix+value or ref["value"]!=[a+len(prefix),b] or (a and data[a-1:a]!=b"\n") or not re.match(rb"(?:\r?\n|$)",data[b:]):
                 return evaluate(expr,policy,verified=False,locator=i)
         elif method=="override":
             value=case["argv"][ref["argv_index"]]
@@ -189,7 +199,9 @@ def field_result(case,record,i,policy):
             value_offset = manifest.index(default_fragment) + default_fragment.index(b'"value":"') + 9
             if ref["value"] != [value_offset,value_offset+len(value.encode())] or ref["manifest"]!=case["policy"] or value!=policy["default"]["value"]:
                 return evaluate(expr,policy,verified=False,locator=i)
-        decision=evaluate(value,policy)
+        # Composite event dates cannot supply inherited ordering, even when
+        # their bounds would otherwise cross or fall outside the topic window.
+        decision = evaluate(value, policy, assignment=True)
         if decision["state"] == "A" and (decision["shape"] != "single" or decision["selected"] is None):
             decision.update(state="H", selected=None, diagnostics=["UNSUPPORTED_ASSIGNMENT"])
         accepted=decision["state"]=="A" and decision["selected"] is not None
@@ -221,7 +233,10 @@ def result(case, record, i, policy):
         claims.append(field_result(case, {**record, **fields}, i, policy))
     roles = {}
     for claim in claims:
-        roles.setdefault(claim["semantic_role"], set()).add(claim["expression"])
+        # Supplied components are canonical for validated expressions. Retain
+        # spelling for unresolved values with no canonical representation.
+        value = (claim["shape"], claim["precision"], claim["supplied"] or claim["expression"])
+        roles.setdefault(claim["semantic_role"], set()).add(value)
     selected = record.get("ordering_field")
     if any(c["validation"] == "unverified" for c in claims):
         reason = "SOURCE_UNVERIFIED"
@@ -270,41 +285,37 @@ def run(case, policy, scratch, bindings):
                  registry=case["registry"],mode=case["mode"],policy=case["policy"],snapshot=case["snapshot_digest"],
                  original_argv=case["argv"],outcomes=outcomes,terminal=terminal)
     encoded=canonical(receipt)
-    temp=scratch/"pending"
-    created=False
-    linked=False
+    temp = scratch / "pending"
+    destination = scratch / "receipt.json"
+    staged = reserved = False
     try:
-        with temp.open("xb") as f:
-            created=True
-            if len(encoded)>262144:
+        with temp.open("xb") as stream:
+            staged = True
+            if len(encoded) > 262144:
                 raise OSError("receipt size")
-            f.write(encoded)
-        destination = scratch/"receipt.json"
+            stream.write(encoded)
+
+        # Only our empty reservation may be replaced. Readers require complete
+        # JSON at the canonical path and matching invocation bindings.
+        with destination.open("xb"):
+            reserved = True
         if (case["fault"] or {}).get("final_write") == "EIO":
-            # Exercise the actual no-clobber filesystem operation using the existing staging file.
-            destination = temp
-        try:
-            os.link(temp, destination)
-        except FileExistsError as collision:
-            if destination == temp:
-                # The frozen scenario requests EIO. Preserve the actual fault as its cause.
-                raise OSError(errno.EIO, "simulated receipt I/O error") from collision
-            raise
-        linked=True
-    except OSError:
-        terminal.update(exit=1,status="missing",view=None,receipt_count=0,invocation_diagnostics=["RECEIPT_WRITE_FAILED"])
-    finally:
-        if created:
             try:
-                temp.unlink()
-            except OSError:
-                errors = ["RECEIPT_CLEANUP_FAILED"]
-                if linked:
-                    try:
-                        destination.unlink()
-                        linked = False
-                    except OSError:
-                        errors.append("RECEIPT_ROLLBACK_FAILED")
-                terminal.update(exit=1,status="failure" if linked else "missing",view=None,
-                                receipt_count=int(linked),invocation_diagnostics=errors)
-    return outcomes,terminal
+                os.link(temp, temp)
+            except FileExistsError as collision:
+                raise OSError(errno.EIO, "simulated receipt I/O error") from collision
+        os.replace(temp, destination)
+    except OSError:
+        errors = ["RECEIPT_WRITE_FAILED"]
+        for owned, path, failure in ((staged, temp, "RECEIPT_CLEANUP_FAILED"),
+                                     (reserved, destination, "RECEIPT_ROLLBACK_FAILED")):
+            if owned:
+                try:
+                    path.unlink()
+                except OSError:
+                    # Quarantine in place. The stage is never authoritative
+                    # and the reservation contains zero bytes.
+                    errors.append(failure)
+        terminal.update(exit=1, status="missing", view=None, receipt_count=0,
+                        invocation_diagnostics=errors)
+    return outcomes, terminal
