@@ -1,5 +1,7 @@
 # WHS repository retrieval map
 
+[CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7401505063) routes the separately accepted test-only Slice B scope to `tests/test_chain_partial_ingest.py`, `tests/test_windows_slice_b_contract.py` and `tests/windows_slice_b_support.py`. [TIME-01 #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7401505740) routes isolated Option A to `tests/test_time01_option_a.py` and `tests/time01_option_a/`. These paths describe the separate test candidates. Slice B native admission is HOLD and isolated T2 Option A qualification is pending. PR #48 remains the blocked T0–T1 integration record.
+
 Checked 2026-11-22 against main `c78c6e90d96e` and the November 21 issue reconciliation.
 
 Checked 2026-11-21 against main `e85ddc1b0422` for the WHS #8 deferral.
@@ -31,7 +33,7 @@ semantic index; verify the caller and contract before editing.
 | Merge equivalence and legacy consumer errors | `wordpipe/chronicle/merge.py`, `wordpipe/orchestrator.py`, [optimization map](OUTSTANDING_WORK_AND_OPTIMIZATION_MAP.md) | [CORE-02 #36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36) under CORE-01/G3-core and DOCX-01/INT-01 queued characterization |
 | CI-01 source and installed origins, foreign checkout | [CI-01 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30), [bounded contract](DELIVERY_PHASES_AND_GATES.md#ci-01-p1-admission-and-bounded-contract), `pipeline/_import_origin.py`, `tests/conftest.py`, `tools/qualify_md01_wheel.py` | `tests/test_import_origin.py`, `tests/test_index_extraction.py`, `tests/test_chain_partial_ingest.py`, `tests/test_md01_markdown_modes.py`, `.github/workflows/ci.yml` |
 | topic, adapter, lineage, correlation | `tools/run_topic_report.py`, `tools/prepare_generic_markdown_chronicle.py`, `tools/prepare_insurancechatbot_chronicle.py` | `tests/test_run_topic_report.py`, `tests/test_prepare_generic_markdown_chronicle.py`, `tests/test_phase16_event_lineage_runner.py` |
-| TIME-01 queued T0–T1 proposal | [Owner issue #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) | [Temporal contract](DELIVERY_PHASES_AND_GATES.md#time-01-proposed-issue-contract) |
+| TIME-01 admitted T0–T1 and isolated T2 candidate | [Owner issue #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) | [Temporal contract](DELIVERY_PHASES_AND_GATES.md#time-01-proposed-issue-contract) |
 | MD-01 fixture and three reliability handoffs | [Delivery phases and gates](DELIVERY_PHASES_AND_GATES.md) | `tests/fixtures/md01_structure.md`; dated MD-01, EXEC-01 and SAFE-01 sections in the delivery plan |
 | MD-01 opt-in structural Markdown, paired runs and wheel qualification | `wordpipe/markdown_contract.py`, `wordpipe/chronicle/markdown_sections.py`, `tools/prepare_generic_markdown_chronicle.py`, `tools/run_topic_report.py` | `tests/test_md01_markdown_modes.py`, `tools/compare_markdown_modes.py`, `tools/qualify_md01_wheel.py` |
 | MD-01 source-context discovery and explicit-root verification | `tools/run_topic_report.py`, `pipeline/templates/source_manifest.md.j2`, `wordpipe/chronicle/source_context.py` | `tests/test_md01_markdown_modes.py`, `tests/test_run_topic_report.py`, `tools/qualify_md01_wheel.py` |

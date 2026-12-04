@@ -2,7 +2,7 @@
 
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
-> **Last Updated:** 2026-11-30
+> **Last Updated:** 2026-12-04
 > Dated entries identify their reviewed branch and PR.
 
 ## Current delivery roadmap
@@ -17,23 +17,73 @@ AI qualification belongs to the v0.5 target. Delivery gateway IDs are scoped
 to the matrix. The historical goals and phases below retain their identifiers.
 
 The [three-slot queue](docs/engineering/DELIVERY_PHASES_AND_GATES.md#active-execution-queue)
-leaves slot 1 vacant pending separate admission and retains SEC-01 (#17) in slot 3 for audit. Slot 2 holds [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) for characterization only after CI-01 P1 exit. SAFE-01 is READY pending documented SEC-01 exit and separate admission.
+Slot 1 holds TIME-01 T0–T1 with accepted synthetic content and blocked PR #48 integration. T2 Option A remains isolated with qualification pending. Slot 2 holds CLI-01 and the test-only Slice B candidate with native admission HOLD. Slot 3 retains SEC-01 and SAFE-01 awaits separate admission.
 
 | Order | Phase | Current execution |
 |---|---|---|
 | 1 | Context fidelity | **REVISE** [#8](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/8) / [draft #13](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/13). Frozen B2 failed qualification and G1 remains a mandatory v0.2 blocker. B3 is **DEFERRED** pending the [re-entry evidence](docs/engineering/DELIVERY_PHASES_AND_GATES.md#b3-re-entry). |
-| 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) and NLP-01 remain queued. |
+| 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) holds slot 1 for admitted T0–T1, with PR #48 integration blocked and isolated T2 Option A qualification pending. NLP-01 remains queued. |
 | 3 | Corpus acceptance | [Flowers #16](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/16) is queued for G3-full. G3-core synthetic evidence remains a distinct v0.2 gate. |
 | 4 | References and ontology | Complete Phase 9c using existing survivor contracts and populate the project ontology before schema expansion. |
-| 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) is admitted for installed-flow and evidence-safe publication characterization, not implementation. |
+| 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) holds slot 2 for installed-flow and evidence-safe publication characterization and the separately accepted test-only Slice B scope. Native admission remains HOLD. |
 | 6 | Knowledge intelligence | Ground citations, claims and relations in provenance. Measure search needs before indexing. |
 | 7 | Optional AI research | [NCM #9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/9) is blocked for real inference. [Jev #10](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/10) has offline preparation available. [Combined benchmark #11](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/11) is blocked on upstream evidence. |
 
 ### Parallel development avenues
 
-See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (slot 1 vacant); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
+See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (TIME-01, slot 1); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-12-04 — Governance checkpoint review identity
+
+Governance branch `codex/governance-qualification-checkpoint`, [PR #49](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49).
+Reviewed documentation head `635cceb18c9bba00f271efb031d0bfeb2cd1d3a9` against base
+`49748a6a10b096713bc1873db1aaf179912a1721`. This review covers the two December 4
+entries below and the four-file governance scope. The repository map was checked.
+The [first-attempt push](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47331854001)
+and [PR](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47332391630)
+workflows each passed all five jobs for the reviewed revision. The [independent
+documentation disposition](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49#pullrequestreview-6190658542)
+accepted the four Markdown paths. The [P1 review finding](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49#discussion_r4801987895)
+identified the missing review identity. This entry records the branch, PR,
+reviewed parent and base for both historical entries without rewriting them.
+
+TIME-01 #50 passed its [push CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47331854419)
+and [PR CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47332425258)
+on attempt one. Its independently accepted offline successor receipt covers
+54 vectors, five admission probes and four fault scenarios. [TIME-01 disposition](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432)
+
+Windows Slice B #51 passed its [push CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47331854421)
+and [PR CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47332451005)
+on attempt one. Its independently accepted offline successor receipt covers
+12 frozen transcripts and successor assertions. [Slice B disposition](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/51#pullrequestreview-6190660293)
+
+This correction requires fresh CI, independent disposition of the new head,
+and renewed exact-head merge authorization. G0 ACCEPT. G1/G2 REVISE.
+B3 DEFERRED. G5 PENDING. Native Slice B HOLD. v0.2 NO-GO.
+
+
+### 2026-12-04 — Slot status clarification
+
+The characterization-only wording in the 2026-11-27 record describes the original
+CLI-01 admission. The separately accepted test-only Slice B scope supersedes
+that limit for the fixture only. TIME-01 holds slot 1, CLI-01 holds slot 2, and
+SEC-01 holds slot 3. MD-01 is complete within the frozen scope and the historical
+legacy-producer attestation remains blocked.
+
+### 2026-12-04 — CLI-01 and TIME-01 engineering checkpoint
+
+Qualified main is `49748a6a10b096713bc1873db1aaf179912a1721`. PR #48 remains draft and blocked at
+`eab7dbe5339525b4aa5334baa5ea84bf3e29ec45`.
+[CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7401505063) retains twelve offline passes at `bb239c3a` and stages untested
+`af1712a68720a294633e54a5c70a86ce01483f9e`.
+[TIME-01 #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7401505740) retains the 45-vector result at `c8d6684` and stages untested
+`5c90fe99553eb4386b8cae12b168b3283915518a`.
+Native Slice B admission is HOLD. Option A successor qualification awaits
+approval of the additional controls and execution budget. G1/G2 REVISE,
+B3 DEFERRED, G5 PENDING, v0.2 NO-GO.
+
 
 ### 2026-11-30 — MD-01 formal exit and TIME-01 handoff
 
