@@ -35,6 +35,35 @@ See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASE
 
 ## Active narrative roadmap — newest first
 
+### 2026-12-04 — Governance checkpoint review identity
+
+Governance branch `codex/governance-qualification-checkpoint`, [PR #49](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49).
+Reviewed documentation head `635cceb18c9bba00f271efb031d0bfeb2cd1d3a9` against base
+`49748a6a10b096713bc1873db1aaf179912a1721`. This review covers the two December 4
+entries below and the four-file governance scope. The repository map was checked.
+The [first-attempt push](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47331854001)
+and [PR](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47332391630)
+workflows each passed all five jobs for the reviewed revision. The [independent
+documentation disposition](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49#pullrequestreview-6190658542)
+accepted the four Markdown paths. The [P1 review finding](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49#discussion_r4801987895)
+identified the missing review identity. This entry records the branch, PR,
+reviewed parent and base for both historical entries without rewriting them.
+
+TIME-01 #50 passed its [push CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47331854419)
+and [PR CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47332425258)
+on attempt one. Its independently accepted offline successor receipt covers
+54 vectors, five admission probes and four fault scenarios. [TIME-01 disposition](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432)
+
+Windows Slice B #51 passed its [push CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47331854421)
+and [PR CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/47332451005)
+on attempt one. Its independently accepted offline successor receipt covers
+12 frozen transcripts and successor assertions. [Slice B disposition](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/51#pullrequestreview-6190660293)
+
+This correction requires fresh CI, independent disposition of the new head,
+and renewed exact-head merge authorization. G0 ACCEPT. G1/G2 REVISE.
+B3 DEFERRED. G5 PENDING. Native Slice B HOLD. v0.2 NO-GO.
+
+
 ### 2026-12-04 — Slot status clarification
 
 The characterization-only wording in the 2026-11-27 record describes the original
