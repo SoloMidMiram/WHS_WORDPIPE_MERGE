@@ -206,6 +206,7 @@ class Watchdog:
         try:
             total, active = self.api.account(self.job)
             members = self.api.member_list(self.job, self.terminal_end)
+            self.last_proof.update(total=total, active=active, listed=len(members))
             self.last_proof["empty"] = active == 0 and members == ()
             bound = [p for p in self.permits.values() if p.state != "rejected"]
             identities = {p.identity for p in bound if p.handle is not None}
@@ -563,12 +564,104 @@ class NativeLauncher(NativeHandles):
             raise AdmissionError("unexpected suspended thread state")
 
 
+ROLES = ("root", "bridge", "worker", "sender")
+BOUNDARIES = ("launcher", "readiness_start", "request", "bridge_entry", "worker_ready",
+              "sender", "sender_exit", "root_exit", "response", "terminal")
+STREAM_MARKERS = (b"Stage 1 : Ingestion", b"Processing: input.md", b"[FAIL]",
+                  b"Traceback (most recent call last):", b"ModuleNotFoundError:",
+                  b"Bounded execution bridge did not return a terminal record")
+
+
+class Trace:
+    """Fixed typed slots. Raw handles, paths, output and process identifiers stay private."""
+
+    def __init__(self, context):
+        self.events = context.RawArray("q", [-1] * len(BOUNDARIES))
+        self.identities = context.RawArray("B", 32 * len(ROLES))
+        self.exits = context.RawArray("q", [-1] * len(ROLES))
+        self.uncertain = context.RawArray("B", len(ROLES))
+        self.streams = context.RawArray("q", 4)
+        self.account = context.RawArray("q", [-1] * 6)
+        self.forced = context.RawValue("B", 0)
+        self.phase_end = context.RawValue("d", 0)
+        self.output_open = context.RawValue("B", 1)
+        self.terminal_end = context.RawValue("d", 0)
+        self.verified = context.RawValue("B", 0)
+        self.bridge_digest = context.RawArray("B", 32)
+        self.interpreters = context.RawArray("i", [-1, -1])
+
+    def mark(self, label, budget):
+        index = BOUNDARIES.index(label)
+        if self.events[index] < 0:
+            self.events[index] = round((budget.clock() - budget.case_start) * 1000000)
+
+    def bind(self, role, identity, key):
+        import hmac
+        index = ROLES.index(role) * 32
+        self.identities[index:index+32] = hmac.digest(key, f"{identity[0]}:{identity[1]}".encode(), "sha256")
+
+    def snapshot(self):
+        members = {}
+        for index, role in enumerate(ROLES):
+            digest = bytes(self.identities[index*32:index*32+32])
+            members[role] = {"identity_hmac_sha256": digest.hex() if any(digest) else None,
+                             "exit_code": self.exits[index] if self.exits[index] >= 0 else None,
+                             "resume_uncertain": bool(self.uncertain[index])}
+        return {"members": members, "forced": bool(self.forced.value),
+                "instrumented_bridge_sha256": bytes(self.bridge_digest).hex() if any(self.bridge_digest) else None,
+                "interpreter_matches_pytest": dict(zip(("test_path", "bridge_request"), self.interpreters)),
+                "boundary_us": dict(zip(BOUNDARIES, self.events)),
+                "streams": {role: {"observed_bytes": self.streams[2*i],
+                                   "fixed_marker_bits": self.streams[2*i+1]}
+                            for i, role in enumerate(("stdout", "stderr"))},
+                "accounting": dict(zip(("total", "active", "listed", "covered", "empty", "exits"), self.account)),
+                "verified": bool(self.verified.value)}
+
+    def proof(self, owner):
+        self.forced.value = owner.force_used
+        proof = getattr(owner, "last_proof", {})
+        for i, key in enumerate(("total", "active", "listed", "covered", "empty", "exits")):
+            self.account[i] = int(proof.get(key, -1))
+        for p in owner.permits.values():
+            i = ROLES.index(p.role)
+            self.uncertain[i] = p.resume_uncertain
+            if (p.handle is not None and owner.api.signalled(p.handle)
+                    and owner.api.identity(p.handle) == p.identity):
+                code = owner.api.w.DWORD()
+                owner.api.checked(owner.api.GetExitCodeProcess(p.handle, owner.api.c.byref(code)))
+                self.exits[i] = code.value
+
+
+def _positive(evidence):
+    roles = evidence["members"]
+    hashes = [member["identity_hmac_sha256"] for member in roles.values()]
+    marks = evidence["boundary_us"]
+    root_exit = roles["root"]["exit_code"]
+    return (evidence["verified"] and not evidence["forced"] and all(hashes) and len(set(hashes)) == 4
+            and all(m["exit_code"] is not None and not m["resume_uncertain"] for m in roles.values())
+            and roles["sender"]["exit_code"] == 0 and root_exit is not None and root_exit != 0
+            and evidence["accounting"] == dict(total=4, active=0, listed=0, covered=1, empty=1, exits=4)
+            and evidence["instrumented_bridge_sha256"] and all(t >= 0 for t in marks.values())
+            and 0 <= marks["worker_ready"] - marks["readiness_start"] <= READINESS_SECONDS * 1000000
+            and 0 <= marks["sender_exit"] - marks["worker_ready"] <= SENDER_SECONDS * 1000000
+            and 0 <= marks["root_exit"] - marks["worker_ready"] <= CANCELLATION_SECONDS * 1000000
+            and marks["launcher"] <= marks["request"] <= marks["bridge_entry"] <= marks["worker_ready"]
+            and marks["worker_ready"] <= marks["sender"] <= marks["terminal"]
+            and marks["bridge_entry"] <= marks["response"] <= marks["terminal"])
+
+
 class Mailbox:
     """One writer per side. Every bounded frame authenticates the case, role and sequence."""
 
     def __init__(self, directory, case, role, key, budget):
         self.directory, self.case, self.role = Path(directory), case, role
         self.key, self.budget, self.sequence = key, budget, 0
+        self.phase_end = None
+
+    def require(self):
+        self.budget.require()
+        if self.phase_end is not None and self.budget.clock() >= self.phase_end:
+            raise AdmissionError("phase deadline expired")
 
     def path(self, side):
         return self.directory / f"{self.role}-{self.sequence}-{side}"
@@ -605,12 +698,13 @@ class Mailbox:
     def call(self, operation, *values):
         import time
         self.sequence += 1
-        self.budget.require()
+        self.require()
         self.publish("req", " ".join(map(str, (operation, *values))))
         while True:
-            self.budget.require()
+            self.require()
             answer = self.read("ack")
             if answer is not None:
+                self.require()
                 return answer
             time.sleep(.005)
 
@@ -643,7 +737,7 @@ class SupervisorChannel:
         self.mailbox.call("rejected", token)
 
 
-def _serve(box, owner, supervisor):
+def _serve(box, owner, supervisor, trace=None):
     request = box.read("req")
     if request is None:
         return
@@ -659,7 +753,15 @@ def _serve(box, owner, supervisor):
             return
         producer = matches[0].child_source
     if op == "entry" and role == "bridge" and not args:
+        if trace:
+            trace.mark("bridge_entry", owner.budget)
         result = "go"
+    elif op in ("request", "response") and role == "root" and not args:
+        trace.mark(op, owner.budget)
+        result = "ok"
+    elif op == "interpreter" and role == "bridge" and args in (["0"], ["1"]):
+        trace.interpreters[1] = int(args[0])
+        result = "ok"
     elif op == "status" and role == "supervisor" and args in (["root"], ["sender"]):
         permit, = [p for p in owner.permits.values() if p.role == args[0]]
         if not owner.api.signalled(permit.handle):
@@ -680,6 +782,10 @@ def _serve(box, owner, supervisor):
         if op == "bind" and len(fields) == 3:
             handle, *identity = fields
             owner.register(owner.case, token, producer, handle, tuple(identity))
+            if trace:
+                trace.bind(permit.role, tuple(identity), owner.trace_key)
+                if permit.role in ("root", "sender"):
+                    trace.mark("launcher" if permit.role == "root" else "sender", owner.budget)
             result = " ".join(map(str, (token, *identity)))
         elif op == "admit" and len(fields) == 2:
             owner.admit_resume((owner.case, token, tuple(fields)))
@@ -755,6 +861,11 @@ def _instrument(chain, directory, case, root_key):
         "        raise OSError('fixture support origin mismatch')\n"
         f"    budget, box = fixture._bridge_gate({str(directory)!r})\n"
         f"    sys.path.insert(0, {str(helper_dir.parent)!r})\n")
+    argv = 'argv = request["argv"]'
+    if source.count(argv) != 1:
+        raise AdmissionError("copied request boundary mismatch")
+    source = source.replace(argv, argv + '\n    match = bool(argv) and os.path.normcase(argv[0]) == os.path.normcase(os.environ.pop("WHS_FIXTURE_PYTHON"))\n'
+                            '    if box.call("interpreter", int(match)) != "ok":\n        raise OSError("interpreter receipt lost")')
     bridge.write_bytes(source.replace(execute, "result = fixture._bridge_execute(execute, argv, policy, budget, box)").encode())
     # Ctrl+C can interrupt PowerShell waits. The watchdog retains the bridge
     # independently as soon as its original creator supplies a valid handle.
@@ -786,6 +897,7 @@ function Invoke-WHSFrame([string]$body) {
         return $parts[1]
     } finally { $mac.Dispose() }
 }
+if (-not [IO.File]::Exists($requestPath) -or (Invoke-WHSFrame 'request') -cne 'ok') { throw 'Fixture request unavailable' }
 $whsToken = [int](Invoke-WHSFrame 'begin bridge')
 $bridge = [Diagnostics.Process]::Start($startInfo)
 $whsIdentity = "$($bridge.Id) $($bridge.StartTime.ToUniversalTime().ToFileTimeUtc())"
@@ -801,6 +913,10 @@ if ((Invoke-WHSFrame "resumed $whsToken") -cne 'ok') { throw 'Fixture gate lost'
     source = chain.read_text(encoding="utf-8-sig")
     if source.count(mark) != 1:
         raise AdmissionError("copied PowerShell binding mismatch")
+    response = '$exitCode = $terminal.native_exit_code'
+    if source.count(response) != 1:
+        raise AdmissionError("copied response boundary mismatch")
+    source = source.replace(response, "if ((Invoke-WHSFrame 'response') -cne 'ok') { throw 'Fixture response lost' }\n        " + response)
     chain.write_text(source.replace(mark, ps), encoding="utf-8-sig")
     return hashlib.sha256(bridge.read_bytes()).hexdigest()
 
@@ -809,12 +925,13 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
     import hashlib
     import msvcrt
     import os
+    import shutil
     import signal
     import sys
     import threading
     import time
     from collections import deque
-    job, stopped, done, _, heartbeat, _, supervisor_signals = shared
+    job, stopped, done, _, heartbeat, _, supervisor_signals, trace = shared
     signal.signal(signal.SIGINT, lambda *_: setattr(supervisor_signals, "value", 1))
     budget = Budget(time.monotonic, *starts)
     api = NativeLauncher()
@@ -827,6 +944,7 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
     try:
         directory.mkdir()
         manifest_digest = _instrument(chain, directory, case, root_key)
+        trace.bridge_digest[:] = bytes.fromhex(manifest_digest)
         if hashlib.sha256(chain.with_name("execute_stage.py").read_bytes()).hexdigest() != manifest_digest:
             raise AdmissionError("instrumented bridge changed")
         while not job.value:
@@ -834,6 +952,8 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
             time.sleep(.005)
         launcher = Launcher(api, SupervisorChannel(box), None, job.value)
         env = os.environ.copy()
+        env["WHS_FIXTURE_PYTHON"] = sys.executable
+        trace.interpreters[0] = int(os.path.normcase(shutil.which("python.exe") or "") == os.path.normcase(sys.executable))
         env["WHS_FIXTURE_DIGEST"] = manifest_digest
         env["WHS_FIXTURE_BRIDGE"] = ":".join(map(str, (case, *starts, bridge_key.hex())))
         cwd = str(raw.parent)
@@ -850,22 +970,31 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
                 writer = stack.enter_context(os.fdopen(write_fd, "wb", buffering=0))
                 stdio.append(msvcrt.get_osfhandle(writer.fileno()))
                 tail = deque(maxlen=2048)
-                def drain(stream=reader, buffer=tail):
+                def drain(stream=reader, buffer=tail, index=len(readers)):
                     while chunk := stream.read(4096):
+                        scan = bytes(buffer) + chunk
+                        trace.streams[2 * index] += len(chunk)
+                        trace.streams[2 * index + 1] |= sum(1 << i for i, marker in enumerate(STREAM_MARKERS)
+                                                            if marker in scan)
                         buffer.extend(chunk)
                 thread = threading.Thread(target=drain, daemon=True)
                 thread.start()
                 readers.append((writer, thread))
             root = launcher.launch("root", Command(shell, argv, cwd, env), stdio)
             budget.require(READINESS_SECONDS)
+            trace.mark("readiness_start", budget)
             limit = time.monotonic() + READINESS_SECONDS
+            box.phase_end = trace.phase_end.value = limit
             while not (raw.parent / "worker-ready").exists():
                 pulse()
                 if time.monotonic() >= limit or box.call("status", "root") != "running":
                     raise AdmissionError("readiness failed")
                 time.sleep(.01)
+            box.require()
+            trace.mark("worker_ready", budget)
             start = time.monotonic()
             budget.require(CANCELLATION_SECONDS)
+            box.phase_end = trace.phase_end.value = start + SENDER_SECONDS
             sender = ("import ctypes,time;k=ctypes.WinDLL('kernel32',use_last_error=True);"
                       "k.FreeConsole();"
                       f"assert k.AttachConsole({root[0]});"
@@ -874,6 +1003,8 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
             launcher.launch("sender", Command(sys.executable, (sys.executable, "-S", "-c", sender),
                                               cwd, os.environ.copy()), stdio)
             for role, seconds in (("sender", SENDER_SECONDS), ("root", CANCELLATION_SECONDS)):
+                box.require()
+                box.phase_end = trace.phase_end.value = start + seconds
                 while True:
                     pulse()
                     status = box.call("status", role)
@@ -882,6 +1013,7 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
                     if status != "running":
                         if (role == "sender") != (status == "0"):
                             raise AdmissionError("unexpected process exit")
+                        trace.mark(role + "_exit", budget)
                         break
                     time.sleep(.01)
             for writer, _ in readers:
@@ -893,6 +1025,9 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
         if supervisor_signals.value:
             raise AdmissionError("signal reached supervisor")
         _assert_cancelled(output)
+        box.require()
+        trace.mark("terminal", budget)
+        trace.phase_end.value = 0
         done.value = 1
     finally:
         if job.value:
@@ -902,7 +1037,7 @@ def _supervisor(chain, raw, output, shell, directory, case, starts, key, bridge_
 def _watchdog(supervisor_handle, directory, case, starts, keys, shared):
     import signal
     import time
-    job_copy, stop, done, receipt, heartbeat, terminal_at, _ = shared
+    job_copy, stop, done, receipt, heartbeat, terminal_at, _, trace = shared
     signals = []
     signal.signal(signal.SIGINT, lambda *_: signals.append(True))
     budget = Budget(time.monotonic, *starts)
@@ -914,6 +1049,7 @@ def _watchdog(supervisor_handle, directory, case, starts, keys, shared):
         if stop.value:
             raise AdmissionError("lane already closed")
         owner = Watchdog(case, budget, api)
+        owner.trace_key = keys["supervisor"]
         boxes = [Mailbox(directory, case, role, key, budget) for role, key in keys.items()]
         for box in boxes:
             box.sequence = 1
@@ -925,26 +1061,34 @@ def _watchdog(supervisor_handle, directory, case, starts, keys, shared):
             if heartbeat.value and time.monotonic() - heartbeat.value > 3:
                 raise AdmissionError("creator heartbeat expired")
             for box in boxes:
-                _serve(box, owner, supervisor)
+                if trace.phase_end.value and time.monotonic() >= trace.phase_end.value:
+                    raise AdmissionError("independent phase deadline expired")
+                _serve(box, owner, supervisor, trace)
             time.sleep(.002)
         owner.fence()
         terminal_at.value = owner.terminal_end
+        trace.terminal_end.value = owner.terminal_end
         if not done.value or not api.wait_until(supervisor, owner.terminal_end):
             raise AdmissionError("creator did not finish")
         if {p.role for p in owner.permits.values()} != {"root", "sender", "bridge", "worker"}:
             raise AdmissionError("incomplete chain registration")
         if not owner.verify() or signals:
             raise AdmissionError("independent cleanup proof failed")
+        trace.proof(owner)
         owner.close()
         if time.monotonic() >= owner.terminal_end:
             raise AdmissionError("terminal deadline expired")
+        trace.verified.value = int(bool(trace.output_open.value))
         receipt.value = 1
     except BaseException:
         if owner is not None and owner.job is not None:
             owner.fence()
             terminal_at.value = owner.terminal_end
+            trace.terminal_end.value = owner.terminal_end
+            trace.forced.value = 1
             try:
                 proven = owner.reclaim(supervisor) and owner.verify()
+                trace.proof(owner)
             finally:
                 owner.close()
             receipt.value = -2 if proven else -1
@@ -964,7 +1108,7 @@ def _assert_cancelled(output):
         raise AdmissionError("cancelled terminal proof missing")
 
 
-def run_windows_case(chain, raw, output, shell, starts):
+def _run_controller(chain, raw, output, shell, starts, case, trace):
     """Controller stays outside the fixture console and never services a participant RPC."""
     import multiprocessing as mp
     from multiprocessing.reduction import DupHandle
@@ -975,11 +1119,10 @@ def run_windows_case(chain, raw, output, shell, starts):
     budget.require()
     context = mp.get_context("spawn")
     directory = raw.parent / "ownership"
-    case = secrets.token_hex(16)
     keys = {role: secrets.token_bytes(32) for role in ("supervisor", "root", "bridge")}
     job, stop, done, receipt = [context.RawValue(kind, 0) for kind in ("Q", "B", "B", "i")]
     heartbeat, terminal_at = [context.RawValue("d", 0) for _ in range(2)]
-    shared = (job, stop, done, receipt, heartbeat, terminal_at, context.RawValue("B", 0))
+    shared = (job, stop, done, receipt, heartbeat, terminal_at, context.RawValue("B", 0), trace)
     supervisor = context.Process(target=_supervisor, args=(
         chain, raw, output, shell, directory, case, starts, keys["supervisor"], keys["bridge"], shared,
         keys["root"]), daemon=True)
@@ -1012,7 +1155,7 @@ def run_windows_case(chain, raw, output, shell, starts):
         def request_stop(self):
             stop.value = 1
         def fence_output(self):
-            pass  # The controller accepts a receipt only on the sealed transition.
+            trace.output_open.value = 0
         def force_lane_stop(self):
             for process in tuple(processes):
                 if process.is_alive():
@@ -1023,12 +1166,19 @@ def run_windows_case(chain, raw, output, shell, starts):
     try:
         thread.start()
         while True:
+            if not mp.parent_process().is_alive() or not trace.output_open.value:
+                raise AdmissionError("outer observer lost or closed")
+            if trace.phase_end.value and time.monotonic() >= trace.phase_end.value:
+                control.request_stop()
+                if controller.stop_at is None:
+                    controller.stop_at = budget.cleanup_end()
             if terminal_at.value:
                 cut = terminal_at.value
                 controller.stop_at = cut if controller.stop_at is None else min(controller.stop_at, cut)
             alive = not initialized.is_set() or (not startup_failed.is_set() and processes[-1].is_alive())
             exited = initialized.is_set() and len(processes) == 2 and all(p.exitcode == 0 for p in processes)
-            state = controller.tick(alive, bool(done.value), receipt.value == 1, exited)
+            valid = receipt.value == 1 and exited and _positive(trace.snapshot())
+            state = controller.tick(alive, bool(done.value), valid, exited)
             if state == "sealed":
                 return
             if state == "blocked" or receipt.value < 0:
@@ -1046,3 +1196,176 @@ def run_windows_case(chain, raw, output, shell, starts):
             if process.exitcode is None:
                 raise AdmissionError("isolate runner; participant exit unverified")
             process.close()
+
+
+def _bounded_json(path, limit):
+    import json
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise AdmissionError("record oversized")
+    return json.loads(data)
+
+
+def _binding(lane):
+    import hashlib
+    import re
+    source = Path(__file__).resolve().parent
+    permission = _bounded_json(lane / "admission.json", 8192)
+    names = ("test_chain_partial_ingest.py", "test_windows_slice_b_contract.py", "windows_slice_b_support.py")
+    fingerprints = {name: hashlib.sha256((source/name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                    for name in names}
+    if (permission.get("case") != "ctrl_c_positive" or permission.get("files") != fingerprints
+            or permission.get("environment") not in ("isolated_windows", "hosted_windows_311")
+            or not all(re.fullmatch(r"[0-9a-f]{40}", str(permission.get(k))) for k in ("candidate", "tree"))
+            or not re.fullmatch(r"[0-9a-f]{32}", str(permission.get("attempt")))):
+        raise AdmissionError("missing or mismatched independent admission")
+    return {k: permission[k] for k in ("attempt", "environment", "case", "candidate", "tree", "files")}
+
+
+def _persist(path, record):
+    import hashlib
+    import json
+    import os
+    data = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+    if len(data) > 16384:
+        raise AdmissionError("receipt oversized")
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    with path.open("rb") as stream:
+        if stream.read(16385) != data:
+            raise AdmissionError("receipt readback mismatch")
+    return hashlib.sha256(data).hexdigest()
+
+
+def run_windows_case(chain, raw, output, shell, starts):
+    """A persistent one-shot host reservation precedes controller startup.
+
+    Only the observer writes review receipts. Child processes can write private
+    scratch or shared observations but cannot promote them. A stopped or lost
+    observer leaves the reservation in force across subsequent pytest sessions.
+    """
+    import multiprocessing as mp
+    import threading
+    import time
+    import winreg
+    import pytest
+
+    budget = Budget(time.monotonic, *starts)
+    context = mp.get_context("spawn")
+    trace = Trace(context)
+    prepared = threading.Event()
+    sealed = threading.Event()
+    aborted = threading.Event()
+    stopped = threading.Event()
+    not_admitted = threading.Event()
+    accepted = []
+    participants = []
+
+    def current_end():
+        phase = trace.phase_end.value
+        return min(budget.end, trace.terminal_end.value or budget.end, phase + 5 if phase else budget.end)
+
+    def live():
+        return not aborted.is_set() and time.monotonic() < current_end()
+
+    def observe():
+        binding = None
+        owns_reservation = False
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                    r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders") as key:
+                common, _ = winreg.QueryValueEx(key, "Common AppData")
+            lane = Path(common) / "WHS" / "SliceB"
+            reservation = lane / "reserved"
+            if reservation.exists():
+                return
+            if not (lane / "admission.json").is_file():
+                not_admitted.set()
+                return
+            # mkdir is exclusive and never recycled by this implementation.
+            reservation.mkdir()
+            owns_reservation = True
+            binding = _binding(lane)
+            _persist(reservation / "initial.json", {"schema": "slice-b-initial-v1", "binding": binding,
+                     "disposition": "quarantined_until_observer_verifies", "proof": trace.snapshot()})
+            if not live():
+                return
+            case = binding["attempt"]
+            process = context.Process(target=_run_controller, args=(chain, raw, output, shell, starts, case, trace))
+            process.start()
+            participants.append(process)
+            prepared.set()
+            previous = None
+            samples = 0
+            while process.is_alive() and live():
+                process.join(.005)
+                values = tuple(trace.events)
+                if previous != values and samples < len(BOUNDARIES) + 1 and live():
+                    _persist(reservation / f"boundary-{samples}.json", {"attempt": case, "proof": trace.snapshot()})
+                    previous, samples = values, samples + 1
+            if process.is_alive():
+                process.terminate()
+                process.join(max(0, current_end() - time.monotonic()))
+            exited = process.exitcode
+            if exited is not None:
+                process.close()
+            evidence = trace.snapshot()
+            eligible = exited == 0 and live() and _positive(evidence)
+            disposition = ("verified_cancellation" if eligible else
+                           "forced_verified_absence" if evidence["forced"] and
+                           evidence["accounting"] == dict(total=4, active=0, listed=0, covered=1, empty=1, exits=4)
+                           else "unverified")
+            record = {"schema": "slice-b-observation-v1", "binding": binding,
+                      "qualification_requires_matching_outer_observer_seal": True,
+                      "qualified_base": "49748a6a10b096713bc1873db1aaf179912a1721",
+                      "accepted_parent": "bb239c3a699dfc896e6ebb5a31c65c3283562952",
+                      "expectation_source_sha256": binding["files"]["test_windows_slice_b_contract.py"],
+                      "disposition": disposition, "controller_exit": exited, "proof": evidence,
+                      "limits_ms": {"ready": 6000, "sender": 3000, "cancellation": 5000,
+                                    "cleanup": 5000, "case": 30000, "environment": 180000}}
+            digest = _persist(reservation / "observation.json", record)
+            if eligible and live():
+                _persist(reservation / "observer-receipt.json", {"attempt": case, "observation_sha256": digest,
+                         "result": "eligible", "requires_timely_outer_seal": True})
+            if eligible and live():
+                # Only the outer thread can accept a verified durable observation.
+                accepted.append((case, digest))
+                prepared.set()
+                while live() and not sealed.wait(.002):
+                    pass
+        except Exception:
+            if owns_reservation and binding is not None:
+                try:
+                    _persist(reservation / "failure.json", {"schema": "slice-b-failure-v1",
+                             "attempt": binding["attempt"], "disposition": "unverified", "proof": trace.snapshot()})
+                except OSError:
+                    pass
+        finally:
+            stopped.set()
+
+    thread = threading.Thread(target=observe, daemon=True)
+    thread.start()
+    while live() and not stopped.is_set():
+        if accepted and prepared.is_set():
+            # No child or I/O thread receives the seal capability. A late write
+            # can produce only a provisional observation in a quarantined lane.
+            case, digest = accepted[0]
+            if live():
+                sealed.set()
+                print(f"Slice B observer sealed attempt {case} observation SHA256 {digest}")
+                return
+        time.sleep(.002)
+    aborted.set()
+    trace.output_open.value = 0
+    for process in participants:
+        try:
+            if process.is_alive():
+                process.terminate()
+        except ValueError:
+            pass  # Observer already closed this exited controller.
+    if not_admitted.is_set():
+        pytest.skip("native Slice B requires separately provisioned lane admission")
+    pytest.exit("Slice B lane quarantined; preserve reservation and observer evidence", returncode=2)
