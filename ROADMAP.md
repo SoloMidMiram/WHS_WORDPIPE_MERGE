@@ -25,7 +25,7 @@ Slot 1 holds TIME-01 T0–T1 with accepted synthetic content and blocked PR #48 
 | 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) holds slot 1 for admitted T0–T1, with PR #48 integration blocked and isolated T2 Option A qualification pending. NLP-01 remains queued. |
 | 3 | Corpus acceptance | [Flowers #16](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/16) is queued for G3-full. G3-core synthetic evidence remains a distinct v0.2 gate. |
 | 4 | References and ontology | Complete Phase 9c using existing survivor contracts and populate the project ontology before schema expansion. |
-| 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) is admitted for installed-flow and evidence-safe publication characterization, not implementation. |
+| 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) holds slot 2 for installed-flow and evidence-safe publication characterization and the separately accepted test-only Slice B scope. Native admission remains HOLD. |
 | 6 | Knowledge intelligence | Ground citations, claims and relations in provenance. Measure search needs before indexing. |
 | 7 | Optional AI research | [NCM #9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/9) is blocked for real inference. [Jev #10](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/10) has offline preparation available. [Combined benchmark #11](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/11) is blocked on upstream evidence. |
 
@@ -34,6 +34,14 @@ Slot 1 holds TIME-01 T0–T1 with accepted synthetic content and blocked PR #48 
 See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (TIME-01, slot 1); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-12-04 — Slot status clarification
+
+The characterization-only wording in the 2026-11-27 record describes the original
+CLI-01 admission. The separately accepted test-only Slice B scope supersedes
+that limit for the fixture only. TIME-01 holds slot 1, CLI-01 holds slot 2, and
+SEC-01 holds slot 3. MD-01 is complete within the frozen scope and the historical
+legacy-producer attestation remains blocked.
 
 ### 2026-12-04 — CLI-01 and TIME-01 engineering checkpoint
 
