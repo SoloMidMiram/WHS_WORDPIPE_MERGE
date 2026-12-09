@@ -17,7 +17,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence-dir", type=Path, help="Fresh directory for paired-run artifacts")
     parser.add_argument("--parser-version", help="Install this markdown-it-py version for the replay")
+    parser.add_argument("--lock", type=Path, help="Hash-pinned replay dependencies")
     args = parser.parse_args()
+    if args.lock and args.parser_version:
+        parser.error("--lock and --parser-version are mutually exclusive")
     pytest_args = []
     if args.evidence_dir is not None:
         evidence_dir = args.evidence_dir.resolve()
@@ -38,7 +41,9 @@ def main() -> None:
         shutil.copyfile(root / "docs/README.md", build_source / "docs/README.md")
         shutil.copyfile(root / "pyproject.toml", build_source / "pyproject.toml")
         subprocess.run(
-            [sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", str(wheels), str(build_source)],
+            [sys.executable, "-m", "pip", "wheel", "--no-deps",
+             *(["--no-index", "--no-build-isolation"] if args.lock else []),
+             "--wheel-dir", str(wheels), str(build_source)],
             check=True,
         )
         wheel, = wheels.glob("wordpipe-*.whl")
@@ -49,6 +54,10 @@ def main() -> None:
         requirements = [f"wordpipe[chronicle,test] @ {wheel.as_uri()}"]
         if args.parser_version:
             requirements.append(f"markdown-it-py=={args.parser_version}")
+        if args.lock:
+            subprocess.run([str(python), "-m", "pip", "install", "--only-binary=:all:",
+                            "--require-hashes", "-r", str(args.lock.resolve())], check=True)
+            requirements = ["--no-index", "--no-deps", str(wheel)]
         subprocess.run([str(python), "-m", "pip", "install", *requirements], check=True)
         shutil.copytree(root / "pipeline", checkout / "pipeline")
         for name in (

@@ -15,14 +15,25 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install base dependencies
-        if: ${{ !matrix.docx }}
-        run: python -m pip install -e ".[chronicle,test]"
-      - name: Install with DOCX extra
-        if: ${{ matrix.docx }}
-        run: python -m pip install -e ".[chronicle,docx,test]"
-      - run: python -c "import pytest; print(f'pytest {pytest.__version__} installed')"
-      - run: python -m pytest tests -q --wordpipe-origin=source
+      - name: Install ENV-01 locked dependencies and editable source
+        shell: pwsh
+        run: |
+          Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+          $lock = if ('${{ matrix.python-version }}' -eq '3.10') { 'win310' } else { 'win311' }
+          python -m pip install --only-binary=:all: --require-hashes -r ".github/locks/env01/$lock-requirements.txt" -r .github/locks/env01/editable-build-backend.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-index --no-deps --no-build-isolation -e .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+      - name: Verify hosted parent and bare-python child origins
+        run: python -m tools.check_env01_origins
+      - name: Run frozen ENV-01 priority inventory
+        timeout-minutes: 5
+        run: python -m pytest '@.github/locks/env01/priority-tests.txt' -q --wordpipe-origin=source
+      - name: Run ordinary Windows tests with native HOLD reported separately
+        run: |
+          Write-Output "Native HOLD: this hosted qualification does not run the direct-chain Ctrl+C case. Its required native qualification remains separate."
+          python -m pytest tests -q -rs --wordpipe-origin=source --deselect=tests/test_chain_partial_ingest.py::test_direct_chain_ctrl_c_preserves_terminal_cancellation
       - run: python tools/check_root_layout.py --root .
       - run: python tools/check_input_catalog.py --root .
       - run: python tools/check_architecture_boundaries.py --root .
@@ -30,7 +41,7 @@ jobs:
       - run: python tools/security_scan.py --root . --fail-on-findings
       - name: MD-01 installed-wheel paired replay
         if: ${{ matrix.docx }}
-        run: python tools/qualify_md01_wheel.py
+        run: python tools/qualify_md01_wheel.py --lock .github/locks/env01/win311-requirements.txt
 
       # DOCX CLI integration test (only on docx extra job)
       - name: Real DOCX CLI test
@@ -118,14 +129,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install build tool
-        run: python -m pip install build
+      - name: Install locked build tools
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/locks/env01/linux311-build.txt
       - name: Build wheel and sdist
-        run: python -m build
+        run: python -m build --no-isolation
       - name: Install wheel in a fresh venv and run entrypoint
         run: |
           python -m venv .venv
-          .venv/bin/pip install dist/*.whl
+          .venv/bin/pip install --no-index --no-deps dist/*.whl
           .venv/bin/wordpipe --help
 
   test-linux:
@@ -135,14 +147,22 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install base dependencies
-        run: python -m pip install -e ".[chronicle,test]"
-      - run: python -c "import wordpipe; print('wordpipe import OK')"
-      - run: python -m pytest tests -q --wordpipe-origin=source
+      - name: Install ENV-01 locked dependencies and editable source
+        run: |
+          unset PYTHONPATH
+          python -m pip install --only-binary=:all: --require-hashes -r .github/locks/env01/linux311-requirements.txt -r .github/locks/env01/editable-build-backend.txt
+          python -m pip install --no-index --no-deps --no-build-isolation -e .
+          python -m pip check
+      - name: Verify hosted parent and bare-python child origins
+        run: python -m tools.check_env01_origins
+      - name: Run frozen ENV-01 priority inventory
+        timeout-minutes: 5
+        run: python -m pytest '@.github/locks/env01/priority-tests.txt' -q --wordpipe-origin=source
+      - run: python -m pytest tests -q -rs --wordpipe-origin=source
       - run: python tools/check_root_layout.py --root .
       - run: python tools/check_input_catalog.py --root .
       - run: python tools/check_architecture_boundaries.py --root .
       - run: python tools/docs_link_check.py
       - run: python tools/security_scan.py --root . --fail-on-findings
       - name: MD-01 installed-wheel paired replay
-        run: python tools/qualify_md01_wheel.py
+        run: python tools/qualify_md01_wheel.py --lock .github/locks/env01/linux311-requirements.txt
