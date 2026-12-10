@@ -14,8 +14,7 @@ qualification remain in force. Native admission is **HOLD**.
 PR #49 reconciles the four governance documents against that main revision.
 Its historical Windows failures remain evidence for their original tree.
 Qualification and independent review for the reconciled tree are separate.
-This checkpoint changes no repository map routes or release gates. The remaining
-order is #49, #48 documented supersession, #50, then #52.
+This checkpoint changed no repository map routes or release gates.
 
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
@@ -34,12 +33,12 @@ AI qualification belongs to the v0.5 target. Delivery gateway IDs are scoped
 to the matrix. The historical goals and phases below retain their identifiers.
 
 The [three-slot queue](docs/engineering/DELIVERY_PHASES_AND_GATES.md#active-execution-queue)
-Slot 1 holds TIME-01 T0–T1 with accepted synthetic content and blocked PR #48 integration. TIME-01 has [isolated Option A acceptance at 5c90fe9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432); qualification on the new integration base is pending. Slot 2 holds CLI-01, with the [accepted fake-only checkpoint 812623e](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7494592484) and completed [#51 hosted integration](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7574066028) as separate evidence. Native admission is HOLD, native release qualification remains mandatory, and the historical Windows readiness failure remains unresolved. Slot 3 retains SEC-01 and SAFE-01 awaits separate admission.
+Slot 1 holds TIME-01 T0–T1 with accepted synthetic content from frozen PR #48 and a successor pending integration qualification. TIME-01 has [isolated Option A acceptance at 5c90fe9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432); qualification on the new integration base is pending. Slot 2 holds CLI-01, with the [accepted fake-only checkpoint 812623e](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7494592484) and completed [#51 hosted integration](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7574066028) as separate evidence. Native admission is HOLD, native release qualification remains mandatory, and the historical Windows readiness failure remains unresolved. Slot 3 retains SEC-01 and SAFE-01 awaits separate admission.
 
 | Order | Phase | Current execution |
 |---|---|---|
 | 1 | Context fidelity | **REVISE** [#8](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/8). [PR #13](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/13) closed without merge; its frozen research is [deferred under #8](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/8#issuecomment-7554040523). Frozen B2 failed qualification and G1 remains a mandatory v0.2 blocker. B3 is **DEFERRED** pending the [re-entry evidence](docs/engineering/DELIVERY_PHASES_AND_GATES.md#b3-re-entry). |
-| 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) holds slot 1 for admitted T0–T1, with PR #48 integration blocked, isolated T2 Option A accepted, and qualification on the new integration base pending. NLP-01 remains queued. |
+| 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) holds slot 1 for admitted T0–T1, with frozen PR #48 evidence preserved by the successor pending qualification. Isolated T2 Option A is accepted and awaits qualification on the resulting base. NLP-01 remains queued. |
 | 3 | Corpus acceptance | [Flowers #16](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/16) is queued for G3-full. G3-core synthetic evidence remains a distinct v0.2 gate. |
 | 4 | References and ontology | Complete Phase 9c using existing survivor contracts and populate the project ontology before schema expansion. |
 | 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) holds slot 2 for installed-flow and evidence-safe publication characterization and the integrated test-only Slice B hosted contract. Native admission remains HOLD. |
@@ -51,6 +50,42 @@ Slot 1 holds TIME-01 T0–T1 with accepted synthetic content and blocked PR #48 
 See the [authoritative avenue and queue mapping](docs/engineering/DELIVERY_PHASES_AND_GATES.md#parallel-avenues-and-priorities-2026-11-27-review-reconciliation). A: evidence correctness and context fidelity (TIME-01, slot 1); B: distributable Chronicle (CLI-01); C: assurance and independent DOCX (SEC-01); D: future knowledge and optional AI (no admission). Only three work packages are active; avenues describe possibility, not authorization. Record G1 re-entry readiness or continued deferral at every slot exit. G1 remains release-critical despite B3 deferral; core corpus and reference gates remain mandatory for v0.2.
 
 ## Active narrative roadmap — newest first
+
+### 2026-12-10 — TIME-01 T0–T1 supersession candidate
+
+[PR #49](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/49) integrated at
+`edff488c5b8494e76ff4a7618b355ff9a142faff` with tree
+`8c5c4ea4fe0e596b6ca3967c28812e8c5a6de2fb`.
+[Main CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/48479954675)
+passed all five jobs. The TIME-01 branch `codex/time01-t0-t1-supersession`
+preserves the four [T0–T1 evidence blobs](docs/engineering/time01/README.md)
+as a direct child of that base. Exact-head qualification and independent
+integration acceptance are pending at this checkpoint.
+
+[PR #48](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/48) is the
+frozen historical candidate at `eab7dbe5339525b4aa5334baa5ea84bf3e29ec45`
+(tree `b79a1f241eb75d009efd806f12adb90c7f477238`). The original
+[PR](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46695623322)
+and the historical successor's
+[push](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46701161448)
+each passed all five jobs. The original
+[push](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46695607648)
+and the historical successor's
+[PR](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/46701175048)
+each had two passes, one failure and two cancellations. Windows jobs
+`142814617327` and `142834792651` timed out at the six-second readiness
+deadline before Ctrl+C in `test_direct_chain_ctrl_c_preserves_terminal_cancellation`.
+The matching PR #43 diagnostic does not establish cause, cancellation behavior
+or descendant absence. The maintainer-mediated private archive fingerprint
+remains `917c19d2d017df9e98df0922d15f13bb6d1bca997adf010e1d07ecad7133198e`.
+
+All 17 historical `2026-07-16` values remain assigned ordering dates, with
+unknown incident dates. The repository map now routes [issue #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46)
+to the preserved evidence. The remaining integration order is T0–T1
+supersession, [#50](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50),
+then [#52](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/52).
+T2 is a separate temporal-contract decision. Native admission remains HOLD.
+G1/G2 remain REVISE, B3 DEFERRED, G5 PENDING and v0.2 NO-GO.
 
 ### 2026-12-04 — Governance checkpoint review identity
 
