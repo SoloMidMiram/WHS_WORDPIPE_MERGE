@@ -88,7 +88,7 @@ may be admitted earlier; G7 never blocks v0.2.
 
 ### Active execution queue
 
-Slot 1 holds TIME-01 T0–T1 with accepted synthetic content and blocked PR #48 integration. TIME-01 has [isolated Option A acceptance at 5c90fe9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432); qualification on the new integration base is pending. Slot 2 holds CLI-01, with the [accepted fake-only checkpoint 812623e](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7494592484) and completed [#51 hosted integration](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7574066028) as separate evidence. Native admission is HOLD, native release qualification remains mandatory, and the historical Windows readiness failure remains unresolved. Slot 3 retains SEC-01 and SAFE-01 awaits separate admission. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7401505063) · [TIME-01 #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7401505740)
+Slot 1 holds TIME-01 T0–T1 with accepted synthetic content from frozen PR #48 and a [successor pending integration qualification](../../ROADMAP.md#2026-12-10--time-01-t0t1-supersession-candidate). TIME-01 has [isolated Option A acceptance at 5c90fe9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432); qualification on the new integration base is pending. Slot 2 holds CLI-01, with the [accepted fake-only checkpoint 812623e](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7494592484) and completed [#51 hosted integration](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7574066028) as separate evidence. Native admission is HOLD, native release qualification remains mandatory, and the historical Windows readiness failure remains unresolved. Slot 3 retains SEC-01 and SAFE-01 awaits separate admission. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7401505063) · [TIME-01 #46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46#issuecomment-7401505740)
 
 Allow at most three admitted work packages, including documentation, research,
 hardening and offline preparation. READY means eligible, not admitted;
@@ -99,7 +99,7 @@ exit and successor; no fourth active package.
 
 | Slot | Current package | Next decision |
 |---|---|---|
-| Slot 1 — document understanding | TIME-01 [#46][i46], T0–T1 admitted | PR #48 content accepted and integration blocked. Isolated T2 Option A accepted; integration qualification pending. G2 remains REVISE. |
+| Slot 1 — document understanding | TIME-01 [#46][i46], T0–T1 admitted | T0–T1 content accepted. PR #48 is frozen and successor qualification is pending. Isolated T2 Option A accepted; integration qualification pending. G2 remains REVISE. |
 | Slot 2 — installed workflow qualification | CLI-01 [#34][i34], characterization and integrated hosted Slice B contract | Fake-only checkpoint accepted in its own scope. Native admission HOLD. G5 pending. |
 | Slot 3 — independent hardening | SEC-01 [#17][i17] (admitted) | Complete the public release audit. SAFE-01 [#18][i18] remains READY until recorded exit and explicit admission. |
 
@@ -109,7 +109,7 @@ Avenues are portfolio categories, not extra slots. Four avenues describe paralle
 
 | Avenue | Current admitted work | Successor queue / dependencies |
 |---|---|---|
-| A — evidence correctness and context fidelity | TIME-01 #46, slot 1 | Integration qualification of the accepted isolated T2 Option A evaluator; G3-core fixtures and CORE-01 merge-equivalence characterization ([queued subordinate #36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36)); core references and ONT-01. G1 #8 remains release-critical and B3 deferred pending re-entry; reassess at slot exits. NLP-01 scope supports declared parsing/corpus criteria; full Flowers and ONT-02 later. |
+| A — evidence correctness and context fidelity | TIME-01 #46, slot 1 | T0–T1 successor qualification and acceptance, then integration qualification of the accepted isolated T2 Option A evaluator; G3-core fixtures and CORE-01 merge-equivalence characterization ([queued subordinate #36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36)); core references and ONT-01. G1 #8 remains release-critical and B3 deferred pending re-entry; reassess at slot exits. NLP-01 scope supports declared parsing/corpus criteria; full Flowers and ONT-02 later. |
 | B — distributable Chronicle and runtime | CLI-01 #34 (slot 2, installed-workflow characterization and test-only Slice B) | Exact-candidate clean install and publication safety; EXEC-01 and CI-01 P1 complete within scope; CI-01 P2 deferred. |
 | C — public assurance and independent DOCX | SEC-01 #17 (slot 3) | SAFE-01 #18 after audit exit and admission; DOCX-01 capability/error contract; INT-01 external consumer evidence. DOCX is not a v0.2 Chronicle gate. |
 | D — future knowledge and optional AI | None | CLAIM-01, CITE-01, PERF-01, conditional STORE-01; #9–#11 gated or queued. No inference, storage redesign or fourth slot. |
@@ -463,7 +463,7 @@ suite and governance results, and exact-candidate CI. **ACCEPT** the
 characterization for review of the bounded slice. **REVISE** G2 pending that
 implementation and its qualification.
 
-TIME-01 [#46][i46] T0–T1 is admitted. PR #48 integration is blocked. Isolated T2 Option A is accepted and integration qualification is pending. NLP-01 remains queued. The temporal follow-up uses a
+TIME-01 [#46][i46] T0–T1 is admitted and accepted as evidence. PR #48 is frozen and successor integration qualification is pending. Isolated T2 Option A is accepted and integration qualification is pending. NLP-01 remains queued. The temporal follow-up uses a
 sidecar distinguishing occurred, published, observed, recorded, retrieved and
 assigned dates, each with a locator or explicit unknown. Characterize
 normalization and phrase matching for Persian and English, including yeh,
@@ -504,7 +504,7 @@ v0.2 **NO-GO**.
 
 **Proposed title:** WHS-TIME-01 — Preserve temporal evidence, precision and
 ordering provenance. **Owner role:** Chronicle implementer with an independent
-reviewer. TIME-01 belongs to Phase 2 and G2. The owner issue is [#46][i46]. T0–T1 is admitted to slot 1 and its synthetic content is accepted. PR #48 integration is blocked. Isolated T2 Option A is accepted. Integration qualification on the new base is pending. Later slices await separate decisions. Context Meter baseline
+reviewer. TIME-01 belongs to Phase 2 and G2. The owner issue is [#46][i46]. T0–T1 is admitted to slot 1 and its synthetic content is accepted. PR #48 is frozen. Successor integration qualification is pending. Isolated T2 Option A is accepted. Integration qualification on the new base is pending. Later slices await separate decisions. Context Meter baseline
 collection is independent of TIME-01 admission.
 
 **Scope.** Characterize fuzzy parsing that supplies unsupported date parts,
@@ -1134,7 +1134,7 @@ technical evidence and historical remediation.
 |---|---|---|---|---|---|
 | GOV-01 | P0 | Roadmap and evidence reconciliation | [#14][i14] | Maintainer | ACCEPT / closed. [#19][pr19] merged with history preserved; slot 1 released. |
 | MD-01 | P1 | Structure-aware Markdown ingestion | [#15][i15] | Chronicle implementer | Completed within the frozen five-input scope. Historical legacy producer attestation BLOCKED. Slot 1 was released at exit and now holds TIME-01. |
-| TIME-01 | P1 | Temporal evidence and date semantics | [#46][i46] | Chronicle implementer | T0–T1 admitted in slot 1. Synthetic content accepted and PR #48 integration blocked. Isolated T2 Option A is accepted and awaits integration qualification. See the [proposed T0–T6 issue contract](#time-01-proposed-issue-contract) (G2). |
+| TIME-01 | P1 | Temporal evidence and date semantics | [#46][i46] | Chronicle implementer | T0–T1 admitted in slot 1. Synthetic content accepted. PR #48 is frozen and successor integration qualification is pending. Isolated T2 Option A is accepted and awaits integration qualification. See the [proposed T0–T6 issue contract](#time-01-proposed-issue-contract) (G2). |
 | CORP-01 | P1 | Flowers semantic corpus acceptance | [#16][i16] | Corpus lead + independent reviewers | Queued. Prepare rubric offline. Score after G2 decisions, frozen taxonomy and authorization of the local inventory (G3). |
 | NLP-01 | P1 | Multilingual normalization and taxonomy | To-create | NLP lead + reviewer | Queued. Define annotation, then measure normalized Persian/English keyword and phrase behavior, offsets and per-label results (G2, G3). |
 | CORE-01 | P1 | Reference builder and manual comparison | To-create | Chronicle implementer | Queued. First characterize merge equivalence via subordinate CORE-02 [#36](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/36) with G3-core synthetic fixtures (same date/body, distinct title, indentation/code/Markdown and survivor lineage); retain current identity until approved compatibility decision. Reuse verified survivors, resolvable links, repeatability and manual comparison disposition (G4). |
