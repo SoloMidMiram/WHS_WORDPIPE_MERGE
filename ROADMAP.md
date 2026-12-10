@@ -1,5 +1,47 @@
 # 🗺️ Project Roadmap
 
+## 2026-12-10 — ENV-01 dependency qualification integrated
+
+[PR #52](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/52) merged normally on `main` as
+`fcabc96a9bf3d70abe073f8bd04a97d42fd9a95a` (tree
+`8ba9d1334c75295773002dc69db81c7236f6238a`; ordered parents
+`e6ba363cf123c33ac8502d7b9dc287a764178b11` and
+`2dec368b2a4d9c7e00f7ade2c377089f3b95390d`). The integrated commit's
+[CI run #319](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/48635185887)
+completed successfully with all five jobs passing. The exact candidate head
+`2dec368b2a4d9c7e00f7ade2c377089f3b95390d`, based on
+`e6ba363cf123c33ac8502d7b9dc287a764178b11`, also passed all five jobs in both
+the [push workflow](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/48629381647)
+and [pull-request workflow](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/48629393958)
+on attempt 1.
+
+The integrated scope adds hash-pinned dependency profiles for CPython x64 on
+Windows 3.10 and 3.11 and Linux 3.11 on a manylinux-compatible host, with
+separate editable-build-backend and Linux build-tool locks. CI clears
+`PYTHONPATH` globally, checks the hosted parent and real bare-`python` child
+origins from both the checkout and an unrelated working directory, runs the
+frozen priority inventory and ordinary suite, and performs paired
+installed-wheel replay. The Windows DOCX lane also passed the real DOCX CLI
+and PowerShell chain checks; the Linux artifact lane built the wheel and sdist
+and installed the wheel in a fresh virtual environment. See
+[ENV-01 dependency policy](docs/engineering/ENV01_DEPENDENCIES.md).
+
+The exact-head receipts report 222 priority tests on each Windows lane and
+534 passed / 10 skipped in each Windows ordinary suite. Linux reports 221
+passed / 1 skipped in the priority inventory and 539 passed / 5 skipped in
+the ordinary suite. The Windows DOCX and Linux installed-wheel replays each
+passed six tests. The post-merge run independently confirms five successful
+jobs on the integrated commit.
+
+ENV-01 is a dependency-qualification sub-scope of SEC-01 [#17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17),
+not a 25th work package or a separate queue slot. GitHub records no submitted
+formal review or inline review thread on PR #52; independent ENV-01 acceptance
+therefore remains unrecorded. SEC-01 remains open in slot 3 for the remaining
+public-release audit. This merge does not promote G5, satisfy CLI-01/native
+qualification, release SAFE-01, or authorize v0.2. Native admission remains
+HOLD; G1/G2 remain REVISE, B3 remains DEFERRED, G5 remains PENDING, and v0.2
+remains NO-GO.
+
 
 ## 2026-12-10 — TIME-01 retirement complete and ENV-01 reconciled
 
@@ -45,7 +87,7 @@ AI qualification belongs to the v0.5 target. Delivery gateway IDs are scoped
 to the matrix. The historical goals and phases below retain their identifiers.
 
 The [three-slot queue](docs/engineering/DELIVERY_PHASES_AND_GATES.md#active-execution-queue)
-Slot 1 holds TIME-01 T0–T1 with accepted synthetic content from frozen PR #48 and a successor pending integration qualification. TIME-01 has [isolated Option A acceptance at 5c90fe9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432); qualification on the new integration base is pending. Slot 2 holds CLI-01, with the [accepted fake-only checkpoint 812623e](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7494592484) and completed [#51 hosted integration](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7574066028) as separate evidence. Native admission is HOLD, native release qualification remains mandatory, and the historical Windows readiness failure remains unresolved. Slot 3 retains SEC-01 and SAFE-01 awaits separate admission.
+Slot 1 holds TIME-01 T0–T1 with accepted synthetic content from frozen PR #48 and a successor pending integration qualification. TIME-01 has [isolated Option A acceptance at 5c90fe9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#pullrequestreview-6190659432); qualification on the new integration base is pending. Slot 2 holds CLI-01, with the [accepted fake-only checkpoint 812623e](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7494592484) and completed [#51 hosted integration](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34#issuecomment-7574066028) as separate evidence. Native admission is HOLD, native release qualification remains mandatory, and the historical Windows readiness failure remains unresolved. Slot 3 retains SEC-01. ENV-01 [PR #52](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/52) is integrated as a dependency-qualification sub-scope under #17; it creates no additional work package or slot and does not close SEC-01. SAFE-01 awaits separate admission.
 
 | Order | Phase | Current execution |
 |---|---|---|
@@ -53,7 +95,7 @@ Slot 1 holds TIME-01 T0–T1 with accepted synthetic content from frozen PR #48 
 | 2 | Document understanding | MD-01 [#15](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/15) completed within the frozen five-input scope. G2 remains **REVISE**. TIME-01 [#46](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/46) holds slot 1 for admitted T0–T1, with frozen PR #48 evidence preserved by the successor pending qualification. Isolated T2 Option A is accepted and awaits qualification on the resulting base. NLP-01 remains queued. |
 | 3 | Corpus acceptance | [Flowers #16](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/16) is queued for G3-full. G3-core synthetic evidence remains a distinct v0.2 gate. |
 | 4 | References and ontology | Complete Phase 9c using existing survivor contracts and populate the project ontology before schema expansion. |
-| 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) occupies slot 3 for release assurance. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) holds slot 2 for installed-flow and evidence-safe publication characterization and the integrated test-only Slice B hosted contract. Native admission remains HOLD. |
+| 5 | Product stabilization | [Public audit #17](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/17) remains admitted in slot 3. ENV-01 [PR #52](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/52) is integrated as a dependency-qualification sub-scope; independent ENV-01 acceptance is unrecorded and the remaining SEC-01 audit is open. [Atomic DOCX #18](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/18) is READY for separate DOCX qualification. [CI-01 P1 #30](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/30) is complete. [CLI-01 #34](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/34) holds slot 2 for installed-flow and evidence-safe publication characterization and the integrated test-only Slice B hosted contract. Native admission remains HOLD; G5 remains PENDING.
 | 6 | Knowledge intelligence | Ground citations, claims and relations in provenance. Measure search needs before indexing. |
 | 7 | Optional AI research | [NCM #9](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/9) is blocked for real inference. [Jev #10](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/10) has offline preparation available. [Combined benchmark #11](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/issues/11) is blocked on upstream evidence. |
 
