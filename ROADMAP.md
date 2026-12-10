@@ -1,5 +1,22 @@
 # 🗺️ Project Roadmap
 
+
+## 2026-12-10 — CLI-01 hosted containment integrated
+
+PR [#51](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/51) integrated on main at
+`687a98065fcf68d82c804a8d8f034e90134b7bb4` with accepted tree
+`790c38494d055b28793590de98264c30fb23a64a`. The acceptance covers the test-only
+containment and ordinary hosted checks. Windows CI reports the native case skip
+when separately provisioned admission is absent. The original six-second readiness
+failure remains unresolved. The 6/3/5-second contracts and mandatory native
+qualification remain in force. Native admission is **HOLD**.
+
+PR #49 reconciles the four governance documents against that main revision.
+Its historical Windows failures remain evidence for their original tree.
+Qualification and independent review for the reconciled tree are separate.
+This checkpoint changes no repository map routes or release gates. The remaining
+order is #49, #48 documented supersession, #50, then #52.
+
 > **Date (Gregorian):** 2026-07-09
 > **Date (Shamsi/Jalali):** 1405-04-18
 > **Last Updated:** 2026-12-04
