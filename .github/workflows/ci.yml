@@ -33,7 +33,7 @@ jobs:
       - name: Run ordinary Windows tests with native HOLD reported separately
         run: |
           Write-Output "Native HOLD: this hosted qualification does not run the direct-chain Ctrl+C case. Its required native qualification remains separate."
-          python -m pytest tests -q -rs --wordpipe-origin=source --deselect=tests/test_chain_partial_ingest.py::test_direct_chain_ctrl_c_preserves_terminal_cancellation
+          python -m pytest tests -q -rs --wordpipe-origin=source
       - run: python tools/check_root_layout.py --root .
       - run: python tools/check_input_catalog.py --root .
       - run: python tools/check_architecture_boundaries.py --root .

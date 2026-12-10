@@ -16,7 +16,7 @@ python -m tools.check_env01_origins
 python -m pytest "@.github/locks/env01/priority-tests.txt" -q --wordpipe-origin=source
 ```
 
-The origin preflight checks the parent and bare-python child interpreter, WHS checkout, YAML, and four CLI help paths. The paired wheel replay uses the same dependency lock and a separate installed-wheel environment. On Windows, the ordinary hosted suite reports the explicit exclusion of the direct-chain native Ctrl+C case. Its qualification is mandatory and remains on HOLD. Linux retains its existing test selection.
+The origin preflight checks the parent and bare-python child interpreter, WHS checkout, YAML, and four CLI help paths. The paired wheel replay uses the same dependency lock and a separate installed-wheel environment. On Windows, the ordinary hosted suite reports the skip reason for the collected direct-chain native Ctrl+C case when native admission is absent. Its qualification is mandatory and remains on HOLD. Linux retains its existing test selection.
 
 ## Update or roll back
 
