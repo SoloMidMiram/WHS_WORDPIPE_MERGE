@@ -1,14 +1,16 @@
 # 🗺️ Project Roadmap
 
 
-## 2026-12-10 — TIME-01 retirement complete and ENV-01 reconciliation active
+## 2026-12-10 — TIME-01 retirement complete and ENV-01 reconciled
 
 [PR #54](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/54) integrated Option A at
 `e6ba363cf123c33ac8502d7b9dc287a764178b11`. [Merge CI](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/actions/runs/48616295433)
 passed five jobs on attempt 1. [PR #50 closed as superseded](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/50#issuecomment-7597339553).
 Independent TIME-01 approval remains undocumented. The current integration workstream is
 [ENV-01 PR #52](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/52) on this base.
-ENV-01 requires its own hosted qualification and independent acceptance.
+The reconciled head `e959a02` passed all five jobs in both hosted workflows on attempt 1.
+The isolation correction applies an empty PYTHONPATH across all CI steps.
+[PR #52](https://github.com/SoloMidMiram/WHS_WORDPIPE_MERGE/pull/52) records exact-head qualification receipts. Independent ENV-01 acceptance is pending and SEC-01 remains in review.
 Native admission remains HOLD and v0.2 remains NO-GO. Repository map routes are unchanged.
 
 ## 2026-12-10 — CLI-01 hosted containment integrated

@@ -1,5 +1,7 @@
 name: CI
 on: [push, pull_request]
+env:
+  PYTHONPATH: ""
 jobs:
   test:
     runs-on: windows-latest
@@ -18,7 +20,6 @@ jobs:
       - name: Install ENV-01 locked dependencies and editable source
         shell: pwsh
         run: |
-          Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
           $lock = if ('${{ matrix.python-version }}' -eq '3.10') { 'win310' } else { 'win311' }
           python -m pip install --only-binary=:all: --require-hashes -r ".github/locks/env01/$lock-requirements.txt" -r .github/locks/env01/editable-build-backend.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -149,7 +150,6 @@ jobs:
           python-version: "3.11"
       - name: Install ENV-01 locked dependencies and editable source
         run: |
-          unset PYTHONPATH
           python -m pip install --only-binary=:all: --require-hashes -r .github/locks/env01/linux311-requirements.txt -r .github/locks/env01/editable-build-backend.txt
           python -m pip install --no-index --no-deps --no-build-isolation -e .
           python -m pip check
